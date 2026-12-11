@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CV y Carta de Presentación · Juan David Segura</title>
+<style>
+  :root{
+    --ink:#111;
+    --muted:#444;
+    --accent: #0056b3;
+    --line:#b8b8b8;
+    --font-main: 'Calibri', 'Carlito', Arial, sans-serif;
+  }
+
+  *{ box-sizing:border-box; }
+  body{ font-family: var(--font-main); color:var(--ink); background:#eee; margin:0; }
+
+  /* Barra de herramientas */
+  .toolbar{
+    position:sticky; top:0; display:flex; gap:12px; flex-wrap:wrap; align-items:center;
+    padding:10px 20px; background:#fff; border-bottom:1px solid #ccc; z-index:10;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05); font-size: 13px;
+  }
+  .toolbar-group { display: flex; align-items: center; gap: 5px; }
+  .toolbar label { font-weight: bold; }
+  .toolbar select, .toolbar button, .toolbar input[type="color"], .toolbar input[type="text"]{
+    padding:5px 8px; border:1px solid #333; background:#fff;
+    cursor:pointer; border-radius:4px; font-size:13px; font-family: var(--font-main);
+  }
+  .toolbar input[type="color"] { padding: 0; width: 30px; height: 28px; border: none; }
+  .toolbar input[type="text"] { cursor: text; width: 140px; }
+  .toolbar .btn-print { background: #e6f0fa; border-color: #0056b3; color: #0056b3; font-weight: bold; }
+  .toolbar .btn-print:hover { background: #d0e3f5; }
+
+  .hide-photo .photo-wrap { display: none !important; }
+  .hide-photo .header-text { flex: 1 1 100% !important; }
+
+  .view-block { display: none; }
+  .view-block.active-view { display: block; }
+
+  .profile-block { display: none; }
+  .profile-block.active-profile { display: block; }
+  .lang-block { display: none; }
+  .lang-block.active-lang { display: block; }
+
+  .page-container{ background:#fff; width:210mm; min-height:297mm; margin:18px auto; padding:14mm; }
+  @page{ size:A4; margin:14mm 14mm 14mm 14mm; }
+
+  .v1{ font-size:10.8pt; line-height:1.30; }
+  .v2{ font-size:11.3pt; line-height:1.38; }
+  .v3{ font-size:9.1pt; line-height:1.18; }
+
+  /* Cabecera */
+  .header{ display:flex; gap:9mm; align-items:flex-start; justify-content:space-between; margin:0 0 6px; }
+  .header-text{ flex:1 1 auto; min-width:0; }
+  .photo-wrap{
+    flex:0 0 30mm; width:30mm; height:38mm; border:1px solid #ccc; background:#f3f3f3;
+    overflow:hidden; display:flex; align-items:center; justify-content:center; border-radius: 2px;
+  }
+  .photo{ width:100%; height:100%; object-fit:cover; object-position: center 50%; display:block; }
+  .photo-fallback{
+    display:none; width:100%; height:100%; align-items:center; justify-content:center;
+    color:#777; font-size:8pt; text-align:center; padding:4px;
+  }
+
+  h1{ font-size:1.55em; margin:0 0 2px; letter-spacing:.02em; color: var(--ink); }
+  .subtitle{ font-weight:600; color:var(--muted); margin:0 0 4px; font-size: 1.1em; }
+  .contact{ font-size:.92em; color:var(--muted); margin:0 0 8px; }
+
+  h2{
+    font-size:1.02em; text-transform:uppercase; letter-spacing:.06em;
+    margin:10px 0 4px; padding-bottom:2px; color: var(--accent);
+    break-after:avoid; page-break-after:avoid;
+  }
+
+  .template-classic h2 { border-bottom: 2px solid var(--accent); }
+  .template-minimal h2 { border-bottom: none; margin-top: 14px; font-weight: 800; }
+  .template-minimal .job { margin-bottom: 9px; }
+  .template-corporate h2 { border-bottom: none; border-left: 4px solid var(--accent); padding-left: 8px; margin-top: 12px; }
+
+  p{ margin:0 0 5px; text-align:justify; }
+  ul{ margin:0 0 5px 0; padding-left:16px; }
+  li{ margin:0 0 2px; }
+  .job{ margin:0 0 7px; break-inside:avoid; page-break-inside:avoid; }
+  .job-title{ font-weight:700; margin:0; color: var(--accent); }
+  .job-meta{ color:var(--muted); font-weight:400; font-size: 0.95em; }
+  .skills{ margin:0 0 4px; }
+  .page-break{ height:0; margin:0; border:0; }
+
+  .v1 .break-v1, .v2 .break-v2{ break-after:page; page-break-after:always; display:block; }
+  .v1 .break-v2, .v2 .break-v1, .v3 .page-break{ display:none; }
+
+  .v2 h2{ margin:12px 0 5px; }
+  .v2 .job{ margin:0 0 9px; }
+  .v3 h1{ font-size:1.35em; }
+  .v3 h2{ margin:6px 0 3px; }
+  .v3 .job{ margin:0 0 4px; }
+  .v3 p, .v3 li{ margin-bottom:1px; }
+  .v3 .photo-wrap{ flex-basis:24mm; width:24mm; height:30mm; }
+
+  .cover-letter-content { font-size: 11pt; line-height: 1.45; }
+  .cover-letter-content p { text-align: justify; margin-bottom: 10px; }
+  .cover-letter-content strong { color: var(--ink); }
+  .letter-date { text-align: right; margin-bottom: 15px; color: var(--muted); }
+  .letter-subject { font-weight: bold; margin-bottom: 15px; font-size: 1.05em; }
+  .letter-footer { margin-top: 20px; }
+
+  @media screen{ .page-container{ box-shadow:0 0 10px rgba(0,0,0,.15); } }
+  @media print{
+    body{ background:#fff; }
+    .toolbar{ display:none; }
+    .page-container{ margin:0; width:auto; min-height:0; box-shadow:none; padding:0; }
+    .view-block{ display:none !important; }
+    .view-block.active-view{ display:block !important; }
+    .profile-block{ display:none !important; }
+    .profile-block.active-profile{ display:block !important; }
+    .lang-block{ display:none !important; }
+    .lang-block.active-lang{ display:block !important; }
+  }
+</style>
+</head>
+<body class="v1 template-classic view-cv">
+
+<div class="toolbar">
+  <div class="toolbar-group">
+    <label for="viewSelect">Vista:</label>
+    <select id="viewSelect" onchange="switchView(this.value)">
+      <option value="view-cv">Currículum (CV)</option>
+      <option value="view-cover">Carta de Presentación</option>
+    </select>
+  </div>
+
+  <div class="toolbar-group">
+    <label for="langSelect">Idioma:</label>
+    <select id="langSelect" onchange="switchLang(this.value)">
+      <option value="es">Español</option>
+      <option value="en">English</option>
+      <option value="ca">Català</option>
+    </select>
+  </div>
+
+  <div class="toolbar-group">
+    <label for="profileSelect">Perfil:</label>
+    <select id="profileSelect" onchange="switchProfile(this.value)">
+      <option value="generic">Genérico / Polivalente</option>
+      <option value="sounddesigner">Diseñador de Sonido</option>
+      <option value="teacher">Docente / Profesor</option>
+      <option value="soundtech">Técnico de Sonido</option>
+      <option value="customerservice">Atención al Cliente</option>
+      <option value="multimedia">Técnico Multimedia</option>
+    </select>
+  </div>
+
+  <div class="toolbar-group">
+    <label for="inputCompany">Empresa:</label>
+    <input type="text" id="inputCompany" placeholder="Ej. Google (opcional)" oninput="updateLetterData()">
+  </div>
+
+  <div class="toolbar-group">
+    <label for="inputJob">Puesto:</label>
+    <input type="text" id="inputJob" placeholder="Ej. Técnico de Sonido (opcional)" oninput="updateLetterData()">
+  </div>
+
+  <div class="toolbar-group">
+    <label for="templateSelect">Plantilla:</label>
+    <select id="templateSelect" onchange="switchTemplate(this.value)">
+      <option value="template-classic">Clásica</option>
+      <option value="template-minimal">Minimalista</option>
+      <option value="template-corporate">Corporativa</option>
+    </select>
+  </div>
+
+  <div class="toolbar-group">
+    <label for="colorPicker">Color:</label>
+    <input type="color" id="colorPicker" value="#0056b3" onchange="changeColor(this.value)">
+  </div>
+
+  <div class="toolbar-group">
+    <label><input type="checkbox" id="photoToggle" checked onchange="togglePhoto(this.checked)"> Foto</label>
+  </div>
+
+  <div class="toolbar-group" style="margin-left: auto; gap: 8px;">
+    <button class="btn-print" onclick="printVer('v1')">PDF: V1</button>
+    <button class="btn-print" onclick="printVer('v2')">PDF: V2</button>
+    <button class="btn-print" onclick="printVer('v3')">PDF: V3</button>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- VISTA 1: CURRICULUM VITAE                  -->
+<!-- ========================================== -->
+<div id="view-cv" class="view-block active-view">
+
+  <!-- PERFIL 1: GENÉRICO -->
+  <div id="prof-generic" class="profile-block active-profile">
+    <main class="page-container lang-block active-lang lang-es">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Profesional polivalente · Audiovisual · Sonido · Operaciones · Educación</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Foto" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Añade<br>foto.jpg</div></div>
+      </div>
+      <h2>Perfil profesional</h2>
+      <p>Profesional creativo y dinámico, con trayectoria en entornos audiovisuales, educativos y de operaciones. Me defino como una persona que sabe escuchar y tomar consejo, abierta a explorar diferentes caminos para alcanzar los resultados. Mi experiencia docente me ha aportado una gran capacidad para manejar grupos, mientras que mi paso por la gestión pública (IDARTES y Ayuntamiento de Puigcerdà) me ha formado en el manejo de grandes presupuestos y la gestión de la burocracia. Combino la técnica y el diseño sonoro con una clara orientación al servicio y a la resolución creativa de problemas.</p>
+      <h2>Competencias</h2>
+      <p class="skills">Montaje y asistencia audiovisual · Diseño y postproducción sonora · Creatividad y resolución de problemas · Gestión de grupos y dinamización · Escucha activa y adaptabilidad · Gestión de presupuestos y burocracia · Atención al cliente multicanal · Coordinación de equipos y operaciones</p>
+      <h2>Experiencia profesional</h2>
+      <div class="job"><p class="job-title">Técnico de montaje audiovisual y asistente técnico <span class="job-meta">| Artlogic, Barcelona | Sep 2024 - Mar 2025</span></p><ul><li>Monta y desmonta eventos audiovisuales: configura pantallas LED, sistemas de sonido e iluminación.</li><li>Presta asistencia técnica durante los eventos y resuelve incidencias en tiempo real.</li></ul></div>
+      <div class="job"><p class="job-title">Diseñador de sonido y postproducción freelance <span class="job-meta">| SonidoVivo, Barcelona | 2024 - Actualidad</span></p><ul><li>Diseño sonoro y postproducción para cortometrajes, documentales, largometrajes y publicidad.</li><li>Edición y limpieza de diálogos con Pro Tools e iZotope RX; creación de efectos, ambientes, Foley y mezclas.</li></ul></div>
+      <div class="job"><p class="job-title">Coordinador del área de formación, Gerencia de Artes Plásticas <span class="job-meta">| IDARTES, Alcaldía de Bogotá | 2018 - 2019</span></p><ul><li>Coordinación de artistas en prácticas y actividades formativas.</li><li>Organización de talleres, laboratorios y conferencias. Manejo de grandes presupuestos y gestión de la burocracia del sector público.</li></ul></div>
+      <div class="job"><p class="job-title">Team Leader: atención al cliente y operaciones <span class="job-meta">| SaleSupply S.L. | 2021 - 2023</span></p><ul><li>Liderazgo de un equipo de 8 personas gestionando promedios de 200 emails, 80 llamadas y 60 chats diarios.</li></ul></div>
+      <div class="page-break break-v1"></div>
+      <div class="job"><p class="job-title">Profesor de guitarra clásica <span class="job-meta">| Escola Municipal de Música Issi Fabra, Ajuntament de Puigcerdà | 2023</span></p><ul><li>Impartió clases de guitarra clásica, gestionando grupos y adaptando la metodología al alumnado. Familiarización con la burocracia municipal.</li></ul></div>
+      <div class="job"><p class="job-title">Coordinador de la Oficina de Relaciones Internacionales <span class="job-meta">| Facultad de Pedagogía, Universitat de Barcelona | 2015 - 2016</span></p><ul><li>Coordinación de intercambios estudiantiles y gestión de convenios universitarios.</li><li>Orientación y seguimiento de estudiantes en su movilidad internacional.</li></ul></div>
+      <div class="job"><p class="job-title">Profesor de música <span class="job-meta">| Fundación para la Actualización de la Educación (F.A.C.E.) | 2013 - 2014</span></p><ul><li>Formación musical a niños, trabajando escucha, análisis e interpretación instrumental.</li></ul></div>
+      <div class="page-break break-v2"></div>
+      <h2>Formación académica</h2>
+      <p>Máster en Arte Sonoro y estudios de posgrado en Diseño y Creación Sonora | Universitat de Barcelona.<br>Máster en Imagen Digital Multimedia | CIPSA Barcelona.<br>Música, énfasis en guitarra | Universidad de los Andes, Bogotá | 2008 - 2013.</p>
+      <h2>Formación complementaria</h2>
+      <p>Creación de videojuegos en Unreal Engine | CIFO Barcelona | 2020 - 2021.<br>Postproducción de sonido para medios audiovisuales | CIFO Barcelona.</p>
+      <h2>Herramientas</h2>
+      <p>Pro Tools · iZotope RX · Logic Pro · Max/MSP · Sibelius · Unity · Unreal Engine · FMOD · Wwise (básico) · Adobe Suite · Microsoft Office · CRM · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Idiomas</h2>
+      <p>Español: nativo · Inglés: B1 · Portugués: intermedio · Catalán: A2</p>
+    </main>
+    <main class="page-container lang-block lang-en">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Versatile Professional · Audiovisual · Sound · Operations · Education</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Add<br>foto.jpg</div></div>
+      </div>
+      <h2>Professional Profile</h2>
+      <p>Creative and dynamic professional with a background in audiovisual, educational, and operational environments. I am an active listener who values advice and is open to exploring different paths to achieve results. My teaching experience has given me strong group management skills, while my time in public administration (IDARTES and Puigcerdà City Council) has trained me in budget management and navigating bureaucracy. I combine technical and sound design skills with a strong service orientation and creative problem-solving.</p>
+      <h2>Skills</h2>
+      <p class="skills">Audiovisual assembly and support · Sound design and post-production · Creativity and problem-solving · Group management and facilitation · Active listening and adaptability · Budget management and bureaucracy · Multichannel customer service · Team and operations coordination</p>
+      <h2>Professional Experience</h2>
+      <div class="job"><p class="job-title">Audiovisual Assembly Technician and Technical Assistant <span class="job-meta">| Artlogic, Barcelona | Sep 2024 - Mar 2025</span></p><ul><li>Assembles and disassembles audiovisual events: configures LED screens, sound systems, and lighting.</li><li>Provides technical assistance during events and solves real-time issues.</li></ul></div>
+      <div class="job"><p class="job-title">Freelance Sound Designer and Post-Production <span class="job-meta">| SonidoVivo, Barcelona | 2024 - Present</span></p><ul><li>Sound design and post-production for short films, documentaries, feature films, and advertising.</li><li>Dialogue editing and cleanup with Pro Tools and iZotope RX; creation of effects, ambiences, Foley, and mixes.</li></ul></div>
+      <div class="job"><p class="job-title">Training Area Coordinator, Visual Arts Management <span class="job-meta">| IDARTES, Bogotá Mayor's Office | 2018 - 2019</span></p><ul><li>Coordination of intern artists and training activities.</li><li>Organization of workshops, laboratories, and conferences. Large budget management and public sector bureaucracy.</li></ul></div>
+      <div class="job"><p class="job-title">Team Leader: Customer Service and Operations <span class="job-meta">| SaleSupply S.L. | 2021 - 2023</span></p><ul><li>Led a team of 8 people managing daily averages of 200 emails, 80 calls, and 60 chats.</li></ul></div>
+      <div class="page-break break-v1"></div>
+      <div class="job"><p class="job-title">Classical Guitar Teacher <span class="job-meta">| Municipal Music School Issi Fabra, Puigcerdà City Council | 2023</span></p><ul><li>Taught classical guitar classes, managing groups and adapting methodology. Familiarity with municipal bureaucracy.</li></ul></div>
+      <div class="job"><p class="job-title">International Relations Office Coordinator <span class="job-meta">| Faculty of Education, University of Barcelona | 2015 - 2016</span></p><ul><li>Coordinated student exchanges and managed university agreements.</li><li>Guided students during their international mobility.</li></ul></div>
+      <div class="job"><p class="job-title">Music Teacher <span class="job-meta">| Foundation for the Updating of Education (F.A.C.E.) | 2013 - 2014</span></p><ul><li>Provided musical training to children, working on listening, analysis, and instrumental interpretation.</li></ul></div>
+      <div class="page-break break-v2"></div>
+      <h2>Education</h2>
+      <p>Master's in Sound Art and postgraduate studies in Sound Design and Creation | University of Barcelona.<br>Master's in Digital Multimedia Image | CIPSA Barcelona.<br>Music, emphasis in guitar | University of the Andes, Bogotá | 2008 - 2013.</p>
+      <h2>Additional Training</h2>
+      <p>Video game creation in Unreal Engine | CIFO Barcelona | 2020 - 2021.<br>Sound post-production for audiovisual media | CIFO Barcelona.</p>
+      <h2>Tools</h2>
+      <p>Pro Tools · iZotope RX · Logic Pro · Max/MSP · Sibelius · Unity · Unreal Engine · FMOD · Wwise (basic) · Adobe Suite · Microsoft Office · CRM · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Languages</h2>
+      <p>Spanish: native · English: B1 · Portuguese: intermediate · Catalan: A2</p>
+    </main>
+    <main class="page-container lang-block lang-ca">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Professional polivalent · Audiovisual · So · Operacions · Educació</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Foto" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Afegeix<br>foto.jpg</div></div>
+      </div>
+      <h2>Perfil professional</h2>
+      <p>Professional creatiu i dinàmic, amb trajectòria en entorns audiovisuals, educatius i d'operacions. Em defineixo com una persona que sap escoltar i prendre consell, oberta a explorar diferents camins per assolir els resultats. La meva experiència docent m'ha aportat una gran capacitat per gestionar grups, mentre que el meu pas per la gestió pública (IDARTES i Ajuntament de Puigcerdà) m'ha format en el maneig de grans pressupostos i la gestió de la burocràcia. Combino la tècnica i el disseny sonor amb una clara orientació al servei i a la resolució creativa de problemes.</p>
+      <h2>Competències</h2>
+      <p class="skills">Muntatge i assistència audiovisual · Disseny i postproducció sonora · Creativitat i resolució de problemes · Gestió de grups i dinamització · Escolta activa i adaptabilitat · Gestió de pressupostos i burocràcia · Atenció al client multicanal · Coordinació d'equips i operacions</p>
+      <h2>Experiència professional</h2>
+      <div class="job"><p class="job-title">Tècnic de muntatge audiovisual i assistent tècnic <span class="job-meta">| Artlogic, Barcelona | Set 2024 - Març 2025</span></p><ul><li>Munta i desmunta esdeveniments audiovisuals: configura pantalles LED, sistemes de so i il·luminació.</li><li>Presta assistència tècnica durant els esdeveniments i resol incidències en temps real.</li></ul></div>
+      <div class="job"><p class="job-title">Dissenyador de so i postproducció freelance <span class="job-meta">| SonidoVivo, Barcelona | 2024 - Actualitat</span></p><ul><li>Disseny sonor i postproducció per a curtmetratges, documentals, llargmetratges i publicitat.</li><li>Edició i neteja de diàlegs amb Pro Tools i iZotope RX; creació d'efectes, ambients, Foley i mescles.</li></ul></div>
+      <div class="job"><p class="job-title">Coordinador de l'àrea de formació, Gerència d'Arts Plàstiques <span class="job-meta">| IDARTES, Alcaldia de Bogotà | 2018 - 2019</span></p><ul><li>Coordinació d'artistes en pràctiques i activitats formatives.</li><li>Organització de tallers, laboratoris i conferències. Maneig de grans pressupostos i gestió de la burocràcia del sector públic.</li></ul></div>
+      <div class="job"><p class="job-title">Team Leader: atenció al client i operacions <span class="job-meta">| SaleSupply S.L. | 2021 - 2023</span></p><ul><li>Lideratge d'un equip de 8 persones gestionant mitjanes de 200 emails, 80 trucades i 60 xats diaris.</li></ul></div>
+      <div class="page-break break-v1"></div>
+      <div class="job"><p class="job-title">Professor de guitarra clàssica <span class="job-meta">| Escola Municipal de Música Issi Fabra, Ajuntament de Puigcerdà | 2023</span></p><ul><li>Va impartir classes de guitarra clàssica, gestionant grups i adaptant la metodologia a l'alumnat. Familiarització amb la burocràcia municipal.</li></ul></div>
+      <div class="job"><p class="job-title">Coordinador de l'Oficina de Relacions Internacionals <span class="job-meta">| Facultat de Pedagogia, Universitat de Barcelona | 2015 - 2016</span></p><ul><li>Coordinació d'intercanvis estudiantils i gestió de convenis universitaris.</li><li>Orientació i seguiment d'estudiants en la seva mobilitat internacional.</li></ul></div>
+      <div class="job"><p class="job-title">Professor de música <span class="job-meta">| Fundació per a l'Actualització de l'Educació (F.A.C.E.) | 2013 - 2014</span></p><ul><li>Formació musical a nens, treballant l'escolta, l'anàlisi i la interpretació instrumental.</li></ul></div>
+      <div class="page-break break-v2"></div>
+      <h2>Formació acadèmica</h2>
+      <p>Màster en Art Sonor i estudis de postgrau en Disseny i Creació Sonora | Universitat de Barcelona.<br>Màster en Imatge Digital Multimèdia | CIPSA Barcelona.<br>Música, èmfasi en guitarra | Universitat dels Andes, Bogotà | 2008 - 2013.</p>
+      <h2>Formació complementària</h2>
+      <p>Creació de videojocs en Unreal Engine | CIFO Barcelona | 2020 - 2021.<br>Postproducció de so per a mitjans audiovisuals | CIFO Barcelona.</p>
+      <h2>Eines</h2>
+      <p>Pro Tools · iZotope RX · Logic Pro · Max/MSP · Sibelius · Unity · Unreal Engine · FMOD · Wwise (bàsic) · Adobe Suite · Microsoft Office · CRM · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Idiomes</h2>
+      <p>Espanyol: natiu · Anglès: B1 · Portuguès: intermedi · Català: A2</p>
+    </main>
+  </div>
+
+  <!-- PERFIL 2: DISEÑADOR DE SONIDO -->
+  <div id="prof-sounddesigner" class="profile-block">
+    <main class="page-container lang-block active-lang lang-es">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Diseñador de Sonido · Postproducción · Edición de Diálogos · Música</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Foto" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Añade<br>foto.jpg</div></div>
+      </div>
+      <h2>Perfil profesional</h2>
+      <p>Diseñador de sonido y músico con formación especializada en Arte Sonoro. Mi creatividad me impulsa a buscar soluciones sonoras desde diferentes ángulos, manteniendo siempre una escucha activa hacia las ideas del equipo. Combino mi oído musical con un enfoque técnico riguroso para resolver problemas de distorsión o fase, aportando dinamismo y colaboración en cada proyecto de postproducción para cine, documental o publicidad.</p>
+      <h2>Competencias</h2>
+      <p class="skills">Diseño sonoro y postproducción · Edición y limpieza de diálogos · Creación de Foley y ambientes · Mezcla y control de calidad · Creatividad y resolución de problemas · Escucha activa · Pro Tools, iZotope RX, Logic Pro · Max/MSP y Sibelius</p>
+      <h2>Experiencia profesional</h2>
+      <div class="job"><p class="job-title">Diseñador de sonido y postproducción freelance <span class="job-meta">| SonidoVivo, Barcelona | 2024 - Actualidad</span></p><ul><li>Diseño sonoro y postproducción para cortometrajes, documentales, largometrajes y publicidad.</li><li>Edición y limpieza de diálogos con Pro Tools e iZotope RX: preparación de efectos, ambientes, Foley y mezclas.</li><li>Aplicación de controles de calidad para identificar distorsión, enmascaramiento y problemas de fase.</li></ul></div>
+      <div class="job"><p class="job-title">Técnico de montaje audiovisual y asistente técnico <span class="job-meta">| Artlogic, Barcelona | Sep 2024 - Mar 2025</span></p><ul><li>Configuración de sistemas de sonido, pantallas LED e iluminación en eventos.</li><li>Asistencia técnica y resolución de incidencias en directo.</li></ul></div>
+      <h2>Formación académica</h2>
+      <p>Máster en Arte Sonoro y estudios de posgrado en Diseño y Creación Sonora | Universitat de Barcelona.<br>Máster en Imagen Digital Multimedia | CIPSA Barcelona.<br>Música, énfasis en guitarra | Universidad de los Andes, Bogotá | 2008 - 2013.</p>
+      <h2>Herramientas</h2>
+      <p>Pro Tools · iZotope RX · Logic Pro · Max/MSP · Sibelius · Unity · Unreal Engine · FMOD · Wwise (básico) · Adobe Suite · Microsoft Office · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Idiomas</h2>
+      <p>Español: nativo · Inglés: B1 · Portugués: intermedio · Catalán: A2</p>
+    </main>
+    <main class="page-container lang-block lang-en">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Sound Designer · Post-Production · Dialogue Editing · Music</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Add<br>foto.jpg</div></div>
+      </div>
+      <h2>Professional Profile</h2>
+      <p>Sound designer and musician with specialized training in Sound Art. My creativity drives me to find sound solutions from different angles, always maintaining active listening towards the team's ideas. I combine my musical ear with a rigorous technical approach to resolve distortion or phase issues, bringing dynamism and collaboration to every post-production project for film, documentary, or advertising.</p>
+      <h2>Skills</h2>
+      <p class="skills">Sound design and post-production · Dialogue editing and cleanup · Foley and ambience creation · Mixing and quality control · Creativity and problem-solving · Active listening · Pro Tools, iZotope RX, Logic Pro · Max/MSP and Sibelius</p>
+      <h2>Professional Experience</h2>
+      <div class="job"><p class="job-title">Freelance Sound Designer and Post-Production <span class="job-meta">| SonidoVivo, Barcelona | 2024 - Present</span></p><ul><li>Sound design and post-production for short films, documentaries, feature films, and advertising.</li><li>Dialogue editing and cleanup with Pro Tools and iZotope RX: preparing effects, ambiences, Foley, and mixes.</li><li>Applying quality controls to identify distortion, masking, and phase issues.</li></ul></div>
+      <div class="job"><p class="job-title">Audiovisual Assembly Technician and Technical Assistant <span class="job-meta">| Artlogic, Barcelona | Sep 2024 - Mar 2025</span></p><ul><li>Configuring sound systems, LED screens, and lighting at events.</li><li>Technical assistance and troubleshooting live.</li></ul></div>
+      <h2>Education</h2>
+      <p>Master's in Sound Art and postgraduate studies in Sound Design and Creation | University of Barcelona.<br>Master's in Digital Multimedia Image | CIPSA Barcelona.<br>Music, emphasis in guitar | University of the Andes, Bogotá | 2008 - 2013.</p>
+      <h2>Tools</h2>
+      <p>Pro Tools · iZotope RX · Logic Pro · Max/MSP · Sibelius · Unity · Unreal Engine · FMOD · Wwise (basic) · Adobe Suite · Microsoft Office · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Languages</h2>
+      <p>Spanish: native · English: B1 · Portuguese: intermediate · Catalan: A2</p>
+    </main>
+    <main class="page-container lang-block lang-ca">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Dissenyador de So · Postproducció · Edició de Diàlegs · Música</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Foto" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Afegeix<br>foto.jpg</div></div>
+      </div>
+      <h2>Perfil professional</h2>
+      <p>Dissenyador de so i músic amb formació especialitzada en Art Sonor. La meva creativitat m'impulsa a buscar solucions sonores des de diferents angles, mantenint sempre una escolta activa cap a les idees de l'equip. Combino la meva oïda musical amb un enfocament tècnic rigorós per resoldre problemes de distorsió o fase, aportant dinamisme i col·laboració en cada projecte de postproducció per a cinema, documental o publicitat.</p>
+      <h2>Competències</h2>
+      <p class="skills">Disseny sonor i postproducció · Edició i neteja de diàlegs · Creació de Foley i ambients · Mescla i control de qualitat · Creativitat i resolució de problemes · Escolta activa · Pro Tools, iZotope RX, Logic Pro · Max/MSP i Sibelius</p>
+      <h2>Experiència professional</h2>
+      <div class="job"><p class="job-title">Dissenyador de so i postproducció freelance <span class="job-meta">| SonidoVivo, Barcelona | 2024 - Actualitat</span></p><ul><li>Disseny sonor i postproducció per a curtmetratges, documentals, llargmetratges i publicitat.</li><li>Edició i neteja de diàlegs amb Pro Tools i iZotope RX: preparació d'efectes, ambients, Foley i mescles.</li><li>Aplicació de controls de qualitat per identificar distorsió, emmascarament i problemes de fase.</li></ul></div>
+      <div class="job"><p class="job-title">Tècnic de muntatge audiovisual i assistent tècnic <span class="job-meta">| Artlogic, Barcelona | Set 2024 - Març 2025</span></p><ul><li>Configuració de sistemes de so, pantalles LED i il·luminació en esdeveniments.</li><li>Assistència tècnica i resolució d'incidències en directe.</li></ul></div>
+      <h2>Formació acadèmica</h2>
+      <p>Màster en Art Sonor i estudis de postgrau en Disseny i Creació Sonora | Universitat de Barcelona.<br>Màster en Imatge Digital Multimèdia | CIPSA Barcelona.<br>Música, èmfasi en guitarra | Universitat dels Andes, Bogotà | 2008 - 2013.</p>
+      <h2>Eines</h2>
+      <p>Pro Tools · iZotope RX · Logic Pro · Max/MSP · Sibelius · Unity · Unreal Engine · FMOD · Wwise (bàsic) · Adobe Suite · Microsoft Office · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Idiomes</h2>
+      <p>Espanyol: natiu · Anglès: B1 · Portuguès: intermedi · Català: A2</p>
+    </main>
+  </div>
+
+  <!-- PERFIL 3: DOCENTE / PROFESOR -->
+  <div id="prof-teacher" class="profile-block">
+    <main class="page-container lang-block active-lang lang-es">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Docente y Profesor de Música · Coordinador Formativo · Artes</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Foto" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Añade<br>foto.jpg</div></div>
+      </div>
+      <h2>Perfil profesional</h2>
+      <p>Docente y músico con amplia experiencia en la enseñanza y la coordinación de programas formativos. Aporto dinamismo y creatividad a las aulas, buscando siempre diferentes caminos para que el alumnado alcance sus objetivos. Me caracterizo por mi escucha activa y mi capacidad para gestionar grupos diversos, además de mi experiencia en la gestión de presupuestos y burocracia en instituciones públicas (IDARTES y Ayuntamiento de Puigcerdà).</p>
+      <h2>Competencias</h2>
+      <p class="skills">Docencia musical (guitarra, lenguaje musical) · Diseño y coordinación de talleres educativos · Gestión de grupos y dinamización · Escucha activa y pedagogía adaptativa · Orientación y seguimiento de estudiantes · Gestión de presupuestos y burocracia pública</p>
+      <h2>Experiencia profesional</h2>
+      <div class="job"><p class="job-title">Profesor de guitarra clásica <span class="job-meta">| Escola Municipal de Música Issi Fabra, Ajuntament de Puigcerdà | 2023</span></p><ul><li>Clases de guitarra clásica, gestión de grupos y adaptación metodológica. Trato con la burocracia municipal.</li></ul></div>
+      <div class="job"><p class="job-title">Profesor de música <span class="job-meta">| Fundación para la Actualización de la Educación (F.A.C.E.) | 2013 - 2014</span></p><ul><li>Formación musical a niños, trabajando escucha, análisis e interpretación instrumental.</li><li>Seguimiento del aprendizaje y desarrollo de habilidades musicales, físicas y de lateralidad.</li></ul></div>
+      <div class="job"><p class="job-title">Coordinador del área de formación, Gerencia de Artes Plásticas <span class="job-meta">| IDARTES, Alcaldía de Bogotá | 2018 - 2019</span></p><ul><li>Coordinación de artistas en prácticas y actividades formativas.</li><li>Organización de talleres y laboratorios. Manejo de grandes presupuestos y gestión de la burocracia pública.</li></ul></div>
+      <div class="job"><p class="job-title">Coordinador de la Oficina de Relaciones Internacionales <span class="job-meta">| Facultad de Pedagogía, Universitat de Barcelona | 2015 - 2016</span></p><ul><li>Orientación y seguimiento de estudiantes en su movilidad internacional.</li><li>Gestión de convenios universitarios e intercambios.</li></ul></div>
+      <h2>Formación académica</h2>
+      <p>Música, énfasis en guitarra | Universidad de los Andes, Bogotá | 2008 - 2013.<br>Máster en Arte Sonoro y estudios de posgrado en Diseño y Creación Sonora | Universitat de Barcelona.<br>Máster en Imagen Digital Multimedia | CIPSA Barcelona.</p>
+      <h2>Herramientas</h2>
+      <p>Sibelius · Logic Pro · Pro Tools · Microsoft Office · Adobe Suite · CRM · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Idiomas</h2>
+      <p>Español: nativo · Inglés: B1 · Portugués: intermedio · Catalán: A2</p>
+    </main>
+    <main class="page-container lang-block lang-en">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Teacher & Music Educator · Training Coordinator · Arts</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Add<br>foto.jpg</div></div>
+      </div>
+      <h2>Professional Profile</h2>
+      <p>Teacher and musician with extensive experience in education and training program coordination. I bring dynamism and creativity to the classroom, always looking for different paths for students to achieve their goals. I am characterized by my active listening and my ability to manage diverse groups, as well as my experience in budget management and bureaucracy in public institutions (IDARTES and Puigcerdà City Council).</p>
+      <h2>Skills</h2>
+      <p class="skills">Music teaching (guitar, music theory) · Design and coordination of educational workshops · Group management and facilitation · Active listening and adaptive pedagogy · Student guidance and follow-up · Budget management and public bureaucracy</p>
+      <h2>Professional Experience</h2>
+      <div class="job"><p class="job-title">Classical Guitar Teacher <span class="job-meta">| Municipal Music School Issi Fabra, Puigcerdà City Council | 2023</span></p><ul><li>Classical guitar classes, group management, and methodological adaptation. Dealing with municipal bureaucracy.</li></ul></div>
+      <div class="job"><p class="job-title">Music Teacher <span class="job-meta">| Foundation for the Updating of Education (F.A.C.E.) | 2013 - 2014</span></p><ul><li>Musical training for children, working on listening, analysis, and instrumental interpretation.</li><li>Monitoring learning and developing musical, physical, and laterality skills.</li></ul></div>
+      <div class="job"><p class="job-title">Training Area Coordinator, Visual Arts Management <span class="job-meta">| IDARTES, Bogotá Mayor's Office | 2018 - 2019</span></p><ul><li>Coordination of intern artists and training activities.</li><li>Organization of workshops and laboratories. Large budget management and public sector bureaucracy.</li></ul></div>
+      <div class="job"><p class="job-title">International Relations Office Coordinator <span class="job-meta">| Faculty of Education, University of Barcelona | 2015 - 2016</span></p><ul><li>Guided students during their international mobility.</li><li>Managed university agreements and exchanges.</li></ul></div>
+      <h2>Education</h2>
+      <p>Music, emphasis in guitar | University of the Andes, Bogotá | 2008 - 2013.<br>Master's in Sound Art and postgraduate studies in Sound Design and Creation | University of Barcelona.<br>Master's in Digital Multimedia Image | CIPSA Barcelona.</p>
+      <h2>Tools</h2>
+      <p>Sibelius · Logic Pro · Pro Tools · Microsoft Office · Adobe Suite · CRM · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Languages</h2>
+      <p>Spanish: native · English: B1 · Portuguese: intermediate · Catalan: A2</p>
+    </main>
+    <main class="page-container lang-block lang-ca">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Docent i Professor de Música · Coordinador Formatiu · Arts</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Foto" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Afegeix<br>foto.jpg</div></div>
+      </div>
+      <h2>Perfil professional</h2>
+      <p>Docent i músic amb àmplia experiència en l'ensenyament i la coordinació de programes formatius. Aporto dinamisme i creativitat a les aules, buscant sempre diferents camins perquè l'alumnat assoleixi els seus objectius. Em caracteritzo per la meva escolta activa i la meva capacitat per gestionar grups diversos, a més de la meva experiència en la gestió de pressupostos i burocràcia en institucions públiques (IDARTES i Ajuntament de Puigcerdà).</p>
+      <h2>Competències</h2>
+      <p class="skills">Docència musical (guitarra, llenguatge musical) · Disseny i coordinació de tallers educatius · Gestió de grups i dinamització · Escolta activa i pedagogia adaptativa · Orientació i seguiment d'estudiants · Gestió de pressupostos i burocràcia pública</p>
+      <h2>Experiència professional</h2>
+      <div class="job"><p class="job-title">Professor de guitarra clàssica <span class="job-meta">| Escola Municipal de Música Issi Fabra, Ajuntament de Puigcerdà | 2023</span></p><ul><li>Classes de guitarra clàssica, gestió de grups i adaptació metodològica. Tracte amb la burocràcia municipal.</li></ul></div>
+      <div class="job"><p class="job-title">Professor de música <span class="job-meta">| Fundació per a l'Actualització de l'Educació (F.A.C.E.) | 2013 - 2014</span></p><ul><li>Formació musical a nens, treballant l'escolta, l'anàlisi i la interpretació instrumental.</li><li>Seguiment de l'aprenentatge i desenvolupament d'habilitats musicals, físiques i de lateralitat.</li></ul></div>
+      <div class="job"><p class="job-title">Coordinador de l'àrea de formació, Gerència d'Arts Plàstiques <span class="job-meta">| IDARTES, Alcaldia de Bogotà | 2018 - 2019</span></p><ul><li>Coordinació d'artistes en pràctiques i activitats formatives.</li><li>Organització de tallers i laboratoris. Maneig de grans pressupostos i gestió de la burocràcia pública.</li></ul></div>
+      <div class="job"><p class="job-title">Coordinador de l'Oficina de Relacions Internacionals <span class="job-meta">| Facultat de Pedagogia, Universitat de Barcelona | 2015 - 2016</span></p><ul><li>Orientació i seguiment d'estudiants en la seva mobilitat internacional.</li><li>Gestió de convenis universitaris i intercanvis.</li></ul></div>
+      <h2>Formació acadèmica</h2>
+      <p>Música, èmfasi en guitarra | Universitat dels Andes, Bogotà | 2008 - 2013.<br>Màster en Art Sonor i estudis de postgrau en Disseny i Creació Sonora | Universitat de Barcelona.<br>Màster en Imatge Digital Multimèdia | CIPSA Barcelona.</p>
+      <h2>Eines</h2>
+      <p>Sibelius · Logic Pro · Pro Tools · Microsoft Office · Adobe Suite · CRM · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Idiomes</h2>
+      <p>Espanyol: natiu · Anglès: B1 · Portuguès: intermedi · Català: A2</p>
+    </main>
+  </div>
+
+  <!-- PERFIL 4: TÉCNICO DE SONIDO / AUDIOVISUAL -->
+  <div id="prof-soundtech" class="profile-block">
+    <main class="page-container lang-block active-lang lang-es">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Técnico de Sonido y Audiovisual · Montaje en Directo · Soporte</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Foto" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Añade<br>foto.jpg</div></div>
+      </div>
+      <h2>Perfil profesional</h2>
+      <p>Técnico audiovisual especializado en montaje y soporte en directo. Aporto una mentalidad creativa y resolutiva, buscando soluciones técnicas alternativas cuando surge un imprevisto. Mi capacidad de escucha activa y mi dinamismo (forjado en la docencia y el manejo de grupos) me permiten coordinarme con eficacia bajo presión, garantizando una experiencia de audio óptima y un montaje impecable.</p>
+      <h2>Competencias</h2>
+      <p class="skills">Montaje y desmontaje de eventos · Configuración de sistemas de sonido e iluminación · Pantallas LED · Soporte técnico en directo · Resolución creativa de incidencias · Escucha activa · Diseño y postproducción sonora · Pro Tools y Logic Pro</p>
+      <h2>Experiencia profesional</h2>
+      <div class="job"><p class="job-title">Técnico de montaje audiovisual y asistente técnico <span class="job-meta">| Artlogic, Barcelona | Sep 2024 - Mar 2025</span></p><ul><li>Monta y desmonta eventos audiovisuales: configura pantallas LED, sistemas de sonido e iluminación.</li><li>Presta asistencia técnica durante los eventos, resolviendo incidencias en tiempo real.</li></ul></div>
+      <div class="job"><p class="job-title">Diseñador de sonido y postproducción freelance <span class="job-meta">| SonidoVivo, Barcelona | 2024 - Actualidad</span></p><ul><li>Edición y limpieza de diálogos, preparación de efectos, ambientes, Foley y mezclas con Pro Tools e iZotope RX.</li><li>Control de calidad para identificar distorsión y problemas de fase.</li></ul></div>
+      <div class="job"><p class="job-title">Profesor de guitarra clásica <span class="job-meta">| Escola Municipal de Música Issi Fabra, Ajuntament de Puigcerdà | 2023</span></p><ul><li>Gestión de grupos y adaptación metodológica. Trato con la burocracia municipal.</li></ul></div>
+      <h2>Formación académica</h2>
+      <p>Máster en Arte Sonoro y estudios de posgrado en Diseño y Creación Sonora | Universitat de Barcelona.<br>Máster en Imagen Digital Multimedia | CIPSA Barcelona.<br>Música, énfasis en guitarra | Universidad de los Andes, Bogotá | 2008 - 2013.</p>
+      <h2>Herramientas</h2>
+      <p>Pro Tools · Logic Pro · iZotope RX · Max/MSP · FMOD · Wwise (básico) · Adobe Suite · Microsoft Office · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Idiomas</h2>
+      <p>Español: nativo · Inglés: B1 · Portugués: intermedio · Catalán: A2</p>
+    </main>
+    <main class="page-container lang-block lang-en">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Sound & Audiovisual Technician · Live Setup · Support</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Add<br>foto.jpg</div></div>
+      </div>
+      <h2>Professional Profile</h2>
+      <p>Audiovisual technician specialized in live setup and support. I bring a creative and resourceful mindset, looking for alternative technical solutions when unforeseen issues arise. My active listening skills and dynamism (forged in teaching and group management) allow me to coordinate effectively under pressure, guaranteeing an optimal audio experience and a flawless setup.</p>
+      <h2>Skills</h2>
+      <p class="skills">Event setup and disassembly · Configuration of sound and lighting systems · LED screens · Live technical support · Creative troubleshooting · Active listening · Sound design and post-production · Pro Tools and Logic Pro</p>
+      <h2>Professional Experience</h2>
+      <div class="job"><p class="job-title">Audiovisual Assembly Technician and Technical Assistant <span class="job-meta">| Artlogic, Barcelona | Sep 2024 - Mar 2025</span></p><ul><li>Assembles and disassembles audiovisual events: configures LED screens, sound systems, and lighting.</li><li>Provides technical assistance during events, solving real-time issues.</li></ul></div>
+      <div class="job"><p class="job-title">Freelance Sound Designer and Post-Production <span class="job-meta">| SonidoVivo, Barcelona | 2024 - Present</span></p><ul><li>Dialogue editing and cleanup, preparation of effects, ambiences, Foley, and mixes using Pro Tools and iZotope RX.</li><li>Quality control to identify distortion and phase issues.</li></ul></div>
+      <div class="job"><p class="job-title">Classical Guitar Teacher <span class="job-meta">| Municipal Music School Issi Fabra, Puigcerdà City Council | 2023</span></p><ul><li>Group management and methodological adaptation. Dealing with municipal bureaucracy.</li></ul></div>
+      <h2>Education</h2>
+      <p>Master's in Sound Art and postgraduate studies in Sound Design and Creation | University of Barcelona.<br>Master's in Digital Multimedia Image | CIPSA Barcelona.<br>Music, emphasis in guitar | University of the Andes, Bogotá | 2008 - 2013.</p>
+      <h2>Tools</h2>
+      <p>Pro Tools · Logic Pro · iZotope RX · Max/MSP · FMOD · Wwise (basic) · Adobe Suite · Microsoft Office · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Languages</h2>
+      <p>Spanish: native · English: B1 · Portuguese: intermediate · Catalan: A2</p>
+    </main>
+    <main class="page-container lang-block lang-ca">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Tècnic de So i Audiovisual · Muntatge en Directe · Suport</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Foto" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Afegeix<br>foto.jpg</div></div>
+      </div>
+      <h2>Perfil professional</h2>
+      <p>Tècnic audiovisual especialitzat en muntatge i suport en directe. Aporto una mentalitat creativa i resolutiva, buscant solucions tècniques alternatives quan sorgeix un imprevist. La meva capacitat d'escolta activa i el meu dinamisme (forjat en la docència i el maneig de grups) em permeten coordinar-me amb eficàcia sota pressió, garantint una experiència d'àudio òptima i un muntatge impecable.</p>
+      <h2>Competències</h2>
+      <p class="skills">Muntatge i desmuntatge d'esdeveniments · Configuració de sistemes de so i il·luminació · Pantalles LED · Suport tècnic en directe · Resolució creativa d'incidències · Escolta activa · Disseny i postproducció sonora · Pro Tools i Logic Pro</p>
+      <h2>Experiència professional</h2>
+      <div class="job"><p class="job-title">Tècnic de muntatge audiovisual i assistent tècnic <span class="job-meta">| Artlogic, Barcelona | Set 2024 - Març 2025</span></p><ul><li>Munta i desmunta esdeveniments audiovisuals: configura pantalles LED, sistemes de so i il·luminació.</li><li>Presta assistència tècnica durant els esdeveniments, resolent incidències en temps real.</li></ul></div>
+      <div class="job"><p class="job-title">Dissenyador de so i postproducció freelance <span class="job-meta">| SonidoVivo, Barcelona | 2024 - Actualitat</span></p><ul><li>Edició i neteja de diàlegs, preparació d'efectes, ambients, Foley i mescles amb Pro Tools i iZotope RX.</li><li>Control de qualitat per identificar distorsió i problemes de fase.</li></ul></div>
+      <div class="job"><p class="job-title">Professor de guitarra clàssica <span class="job-meta">| Escola Municipal de Música Issi Fabra, Ajuntament de Puigcerdà | 2023</span></p><ul><li>Gestió de grups i adaptació metodològica. Tracte amb la burocràcia municipal.</li></ul></div>
+      <h2>Formació acadèmica</h2>
+      <p>Màster en Art Sonor i estudis de postgrau en Disseny i Creació Sonora | Universitat de Barcelona.<br>Màster en Imatge Digital Multimèdia | CIPSA Barcelona.<br>Música, èmfasi en guitarra | Universitat dels Andes, Bogotà | 2008 - 2013.</p>
+      <h2>Eines</h2>
+      <p>Pro Tools · Logic Pro · iZotope RX · Max/MSP · FMOD · Wwise (bàsic) · Adobe Suite · Microsoft Office · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Idiomes</h2>
+      <p>Espanyol: natiu · Anglès: B1 · Portuguès: intermedi · Català: A2</p>
+    </main>
+  </div>
+
+  <!-- PERFIL 5: ATENCIÓN AL CLIENTE -->
+  <div id="prof-customerservice" class="profile-block">
+    <main class="page-container lang-block active-lang lang-es">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Team Leader · Atención al Cliente · Operaciones · Gestión de Equipos</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Foto" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Añade<br>foto.jpg</div></div>
+      </div>
+      <h2>Perfil profesional</h2>
+      <p>Profesional con sólida experiencia en atención al cliente multicanal y liderazgo de equipos. Me distingo por mi escucha activa y mi capacidad para tomar consejo, buscando siempre diferentes caminos para resolver las necesidades del cliente. Aporto dinamismo en la gestión de grupos, experiencia en el manejo de grandes presupuestos (IDARTES) y habilidad para gestionar la burocracia del sector público.</p>
+      <h2>Competencias</h2>
+      <p class="skills">Atención al cliente multicanal (teléfono, email, chat) · Liderazgo y coordinación de equipos · Escucha activa y empatía · Gestión de presupuestos y burocracia · Resolución creativa de incidencias · CRM y Microsoft Office · Organización de actividades</p>
+      <h2>Experiencia profesional</h2>
+      <div class="job"><p class="job-title">Team Leader: atención al cliente y operaciones <span class="job-meta">| SaleSupply S.L. | 2021 - 2023</span></p><ul><li>Progresión hasta liderar un equipo de 8 personas gestionando promedios diarios de 200 emails, 80 llamadas y 60 chats.</li><li>Coordinación de la operación multicanal y gestión de pedidos web.</li></ul></div>
+      <div class="job"><p class="job-title">Coordinador de la Oficina de Relaciones Internacionales <span class="job-meta">| Facultad de Pedagogía, Universitat de Barcelona | 2015 - 2016</span></p><ul><li>Orientación y escucha activa a estudiantes durante su movilidad internacional.</li><li>Gestión de convenios universitarios.</li></ul></div>
+      <div class="job"><p class="job-title">Coordinador del área de formación <span class="job-meta">| IDARTES, Alcaldía de Bogotá | 2018 - 2019</span></p><ul><li>Organización de talleres y conferencias. Manejo de grandes presupuestos y gestión de la burocracia pública.</li></ul></div>
+      <h2>Formación académica</h2>
+      <p>Máster en Imagen Digital Multimedia | CIPSA Barcelona.<br>Música, énfasis en guitarra | Universidad de los Andes, Bogotá | 2008 - 2013.<br>Máster en Arte Sonoro y estudios de posgrado en Diseño y Creación Sonora | Universitat de Barcelona.</p>
+      <h2>Herramientas</h2>
+      <p>CRM · Microsoft Office (Excel, Word, PowerPoint) · Adobe Suite · Pro Tools · Logic Pro · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Idiomas</h2>
+      <p>Español: nativo · Inglés: B1 · Portugués: intermedio · Catalán: A2</p>
+    </main>
+    <main class="page-container lang-block lang-en">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Team Leader · Customer Service · Operations · Team Management</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Add<br>foto.jpg</div></div>
+      </div>
+      <h2>Professional Profile</h2>
+      <p>Professional with solid experience in multichannel customer service and team leadership. I stand out for my active listening and ability to take advice, always looking for different paths to solve customer needs. I bring dynamism to group management, experience in handling large budgets (IDARTES), and the ability to navigate public sector bureaucracy.</p>
+      <h2>Skills</h2>
+      <p class="skills">Multichannel customer service (phone, email, chat) · Team leadership and coordination · Active listening and empathy · Budget management and bureaucracy · Creative incident resolution · CRM and Microsoft Office · Activity organization</p>
+      <h2>Professional Experience</h2>
+      <div class="job"><p class="job-title">Team Leader: Customer Service and Operations <span class="job-meta">| SaleSupply S.L. | 2021 - 2023</span></p><ul><li>Progressed to lead a team of 8 people managing daily averages of 200 emails, 80 calls, and 60 chats.</li><li>Coordinated the multichannel operation and web order management.</li></ul></div>
+      <div class="job"><p class="job-title">International Relations Office Coordinator <span class="job-meta">| Faculty of Education, University of Barcelona | 2015 - 2016</span></p><ul><li>Active listening and guidance to students during their international mobility.</li><li>Management of university agreements.</li></ul></div>
+      <div class="job"><p class="job-title">Training Area Coordinator <span class="job-meta">| IDARTES, Bogotá Mayor's Office | 2018 - 2019</span></p><ul><li>Organization of workshops and conferences. Large budget management and public sector bureaucracy.</li></ul></div>
+      <h2>Education</h2>
+      <p>Master's in Digital Multimedia Image | CIPSA Barcelona.<br>Music, emphasis in guitar | University of the Andes, Bogotá | 2008 - 2013.<br>Master's in Sound Art and postgraduate studies in Sound Design and Creation | University of Barcelona.</p>
+      <h2>Tools</h2>
+      <p>CRM · Microsoft Office (Excel, Word, PowerPoint) · Adobe Suite · Pro Tools · Logic Pro · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Languages</h2>
+      <p>Spanish: native · English: B1 · Portuguese: intermediate · Catalan: A2</p>
+    </main>
+    <main class="page-container lang-block lang-ca">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Team Leader · Atenció al Client · Operacions · Gestió d'Equips</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Foto" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Afegeix<br>foto.jpg</div></div>
+      </div>
+      <h2>Perfil professional</h2>
+      <p>Professional amb sòlida experiència en atenció al client multicanal i lideratge d'equips. Em distingeixo per la meva escolta activa i la meva capacitat per prendre consell, buscant sempre diferents camins per resoldre les necessitats del client. Aporto dinamisme en la gestió de grups, experiència en el maneig de grans pressupostos (IDARTES) i habilitat per gestionar la burocràcia del sector públic.</p>
+      <h2>Competències</h2>
+      <p class="skills">Atenció al client multicanal (telèfon, email, xat) · Lideratge i coordinació d'equips · Escolta activa i empatia · Gestió de pressupostos i burocràcia · Resolució creativa d'incidències · CRM i Microsoft Office · Organització d'activitats</p>
+      <h2>Experiència professional</h2>
+      <div class="job"><p class="job-title">Team Leader: atenció al client i operacions <span class="job-meta">| SaleSupply S.L. | 2021 - 2023</span></p><ul><li>Progressió fins a liderar un equip de 8 persones gestionant mitjanes diàries de 200 emails, 80 trucades i 60 xats.</li><li>Coordinació de l'operació multicanal i gestió de comandes web.</li></ul></div>
+      <div class="job"><p class="job-title">Coordinador de l'Oficina de Relacions Internacionals <span class="job-meta">| Facultat de Pedagogia, Universitat de Barcelona | 2015 - 2016</span></p><ul><li>Orientació i escolta activa a estudiants durant la seva mobilitat internacional.</li><li>Gestió de convenis universitaris.</li></ul></div>
+      <div class="job"><p class="job-title">Coordinador de l'àrea de formació <span class="job-meta">| IDARTES, Alcaldia de Bogotà | 2018 - 2019</span></p><ul><li>Organització de tallers i conferències. Maneig de grans pressupostos i gestió de la burocràcia pública.</li></ul></div>
+      <h2>Formació acadèmica</h2>
+      <p>Màster en Imatge Digital Multimèdia | CIPSA Barcelona.<br>Música, èmfasi en guitarra | Universitat dels Andes, Bogotà | 2008 - 2013.<br>Màster en Art Sonor i estudis de postgrau en Disseny i Creació Sonora | Universitat de Barcelona.</p>
+      <h2>Eines</h2>
+      <p>CRM · Microsoft Office (Excel, Word, PowerPoint) · Adobe Suite · Pro Tools · Logic Pro · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Idiomes</h2>
+      <p>Espanyol: natiu · Anglès: B1 · Portuguès: intermedi · Català: A2</p>
+    </main>
+  </div>
+
+  <!-- PERFIL 6: TÉCNICO MULTIMEDIA -->
+  <div id="prof-multimedia" class="profile-block">
+    <main class="page-container lang-block active-lang lang-es">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Técnico Multimedia · Audiovisual · Entornos Digitales · Soporte</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Foto" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Añade<br>foto.jpg</div></div>
+      </div>
+      <h2>Perfil profesional</h2>
+      <p>Técnico multimedia con formación especializada en Imagen Digital y Creación de Videojuegos. Mi creatividad me permite abordar los retos tecnológicos desde múltiples perspectivas, adaptándome rápidamente a nuevos softwares. Aporto dinamismo y capacidad de escucha para trabajar en equipos multidisciplinares, combinando el montaje audiovisual en directo con la postproducción sonora y el desarrollo interactivo.</p>
+      <h2>Competencias</h2>
+      <p class="skills">Montaje y asistencia audiovisual · Herramientas de desarrollo (Unity, Unreal Engine) · Postproducción y diseño de sonido · Edición de diálogos y mezcla · Creatividad y resolución de problemas · Escucha activa · Adobe Suite</p>
+      <h2>Experiencia profesional</h2>
+      <div class="job"><p class="job-title">Técnico de montaje audiovisual y asistente técnico <span class="job-meta">| Artlogic, Barcelona | Sep 2024 - Mar 2025</span></p><ul><li>Monta y desmonta eventos audiovisuales: configura pantallas LED, sistemas de sonido e iluminación.</li><li>Asistencia técnica y resolución de incidencias en directo.</li></ul></div>
+      <div class="job"><p class="job-title">Diseñador de sonido y postproducción freelance <span class="job-meta">| SonidoVivo, Barcelona | 2024 - Actualidad</span></p><ul><li>Postproducción para cortometrajes, documentales y publicidad.</li><li>Edición y limpieza de diálogos con Pro Tools e iZotope RX: efectos, ambientes, Foley y mezclas.</li></ul></div>
+      <h2>Formación académica</h2>
+      <p>Máster en Imagen Digital Multimedia | CIPSA Barcelona.<br>Máster en Arte Sonoro y estudios de posgrado en Diseño y Creación Sonora | Universitat de Barcelona.<br>Música, énfasis en guitarra | Universidad de los Andes, Bogotá | 2008 - 2013.</p>
+      <h2>Formación complementaria</h2>
+      <p>Creación de videojuegos en Unreal Engine | CIFO Barcelona | 2020 - 2021.<br>Postproducción de sonido para medios audiovisuales | CIFO Barcelona.</p>
+      <h2>Herramientas</h2>
+      <p>Unity · Unreal Engine · FMOD · Wwise (básico) · Adobe Suite · Pro Tools · iZotope RX · Logic Pro · Max/MSP · Sibelius · Microsoft Office · CRM · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Idiomas</h2>
+      <p>Español: nativo · Inglés: B1 · Portugués: intermedio · Catalán: A2</p>
+    </main>
+    <main class="page-container lang-block lang-en">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Multimedia Technician · Audiovisual · Digital Environments · Support</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Add<br>foto.jpg</div></div>
+      </div>
+      <h2>Professional Profile</h2>
+      <p>Multimedia technician with specialized training in Digital Image and Video Game Creation. My creativity allows me to approach technological challenges from multiple perspectives, adapting quickly to new software. I bring dynamism and active listening skills to multidisciplinary teams, combining live audiovisual setup with sound post-production and interactive development.</p>
+      <h2>Skills</h2>
+      <p class="skills">Audiovisual assembly and support · Game development tools (Unity, Unreal Engine) · Sound post-production and design · Dialogue editing and mixing · Creativity and problem-solving · Active listening · Adobe Suite</p>
+      <h2>Professional Experience</h2>
+      <div class="job"><p class="job-title">Audiovisual Assembly Technician and Technical Assistant <span class="job-meta">| Artlogic, Barcelona | Sep 2024 - Mar 2025</span></p><ul><li>Assembles and disassembles audiovisual events: configures LED screens, sound systems, and lighting.</li><li>Technical assistance and real-time troubleshooting.</li></ul></div>
+      <div class="job"><p class="job-title">Freelance Sound Designer and Post-Production <span class="job-meta">| SonidoVivo, Barcelona | 2024 - Present</span></p><ul><li>Post-production for short films, documentaries, and advertising.</li><li>Dialogue editing and cleanup with Pro Tools and iZotope RX: effects, ambiences, Foley, and mixes.</li></ul></div>
+      <h2>Education</h2>
+      <p>Master's in Digital Multimedia Image | CIPSA Barcelona.<br>Master's in Sound Art and postgraduate studies in Sound Design and Creation | University of Barcelona.<br>Music, emphasis in guitar | University of the Andes, Bogotá | 2008 - 2013.</p>
+      <h2>Additional Training</h2>
+      <p>Video game creation in Unreal Engine | CIFO Barcelona | 2020 - 2021.<br>Sound post-production for audiovisual media | CIFO Barcelona.</p>
+      <h2>Tools</h2>
+      <p>Unity · Unreal Engine · FMOD · Wwise (basic) · Adobe Suite · Pro Tools · iZotope RX · Logic Pro · Max/MSP · Sibelius · Microsoft Office · CRM · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Languages</h2>
+      <p>Spanish: native · English: B1 · Portuguese: intermediate · Catalan: A2</p>
+    </main>
+    <main class="page-container lang-block lang-ca">
+      <div class="header">
+        <div class="header-text">
+          <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+          <div class="subtitle">Tècnic Multimèdia · Audiovisual · Entorns Digitals · Suport</div>
+          <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio: aguita3449.wixsite.com/juan-david-segura/dossier<br>LinkedIn: linkedin.com/in/juan-david-segura-16171bbb</div>
+        </div>
+        <div class="photo-wrap"><img class="photo" src="foto.jpg" alt="Foto" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-fallback">Afegeix<br>foto.jpg</div></div>
+      </div>
+      <h2>Perfil professional</h2>
+      <p>Tècnic multimèdia amb formació especialitzada en Imatge Digital i Creació de Videojocs. La meva creativitat em permet abordar els reptes tecnològics des de múltiples perspectives, adaptant-me ràpidament a nous programaris. Aporto dinamisme i capacitat d'escolta per treballar en equips multidisciplinaris, combinant el muntatge audiovisual en directe amb la postproducció sonora i el desenvolupament interactiu.</p>
+      <h2>Competències</h2>
+      <p class="skills">Muntatge i assistència audiovisual · Eines de desenvolupament (Unity, Unreal Engine) · Postproducció i disseny de so · Edició de diàlegs i mescla · Creativitat i resolució de problemes · Escolta activa · Adobe Suite</p>
+      <h2>Experiència professional</h2>
+      <div class="job"><p class="job-title">Tècnic de muntatge audiovisual i assistent tècnic <span class="job-meta">| Artlogic, Barcelona | Set 2024 - Març 2025</span></p><ul><li>Munta i desmunta esdeveniments audiovisuals: configura pantalles LED, sistemes de so i il·luminació.</li><li>Assistència tècnica i resolució d'incidències en directe.</li></ul></div>
+      <div class="job"><p class="job-title">Dissenyador de so i postproducció freelance <span class="job-meta">| SonidoVivo, Barcelona | 2024 - Actualitat</span></p><ul><li>Postproducció per a curtmetratges, documentals i publicitat.</li><li>Edició i neteja de diàlegs amb Pro Tools i iZotope RX: efectes, ambients, Foley i mescles.</li></ul></div>
+      <h2>Formació acadèmica</h2>
+      <p>Màster en Imatge Digital Multimèdia | CIPSA Barcelona.<br>Màster en Art Sonor i estudis de postgrau en Disseny i Creació Sonora | Universitat de Barcelona.<br>Música, èmfasi en guitarra | Universitat dels Andes, Bogotà | 2008 - 2013.</p>
+      <h2>Formació complementària</h2>
+      <p>Creació de videojocs en Unreal Engine | CIFO Barcelona | 2020 - 2021.<br>Postproducció de so per a mitjans audiovisuals | CIFO Barcelona.</p>
+      <h2>Eines</h2>
+      <p>Unity · Unreal Engine · FMOD · Wwise (bàsic) · Adobe Suite · Pro Tools · iZotope RX · Logic Pro · Max/MSP · Sibelius · Microsoft Office · CRM · Claude Code · Git · Zapier · DaVinci Resolve · HTML · Python.</p>
+      <h2>Idiomes</h2>
+      <p>Espanyol: natiu · Anglès: B1 · Portuguès: intermedi · Català: A2</p>
+    </main>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- VISTA 2: CARTA DE PRESENTACIÓN             -->
+<!-- ========================================== -->
+<div id="view-cover" class="view-block">
+  <main class="page-container">
+    <div class="header" style="margin-bottom: 25px;">
+      <div class="header-text">
+        <h1>JUAN DAVID SEGURA DUEÑAS</h1>
+        <div class="subtitle" id="cover-subtitle">PERFIL POLIVALENTE · AUDIOVISUAL · SONIDO · OPERACIONES · EDUCACIÓN</div>
+        <div class="contact">Barcelona · 600 646 254 · aguita344@gmail.com<br>Portfolio · LinkedIn</div>
+      </div>
+    </div>
+
+    <div class="cover-letter-content" id="cover-content">
+      <!-- Se inyecta por JS -->
+    </div>
+  </main>
+</div>
+
+<script>
+  let currentLang = 'es';
+  let currentProfile = 'generic';
+
+  // Datos base de la carta. Nota: p4 ya NO contiene {job}, solo {company}.
+  const letterData = {
+    es: {
+      generic: {
+        subject: "Asunto: candidatura para",
+        greeting: "Estimado equipo de selección:",
+        p1: "Me dirijo a ustedes para presentar mi candidatura al puesto de <strong>{job}</strong> en <strong>{company}</strong>. Me considero una persona creativa, lo que me permite buscar soluciones desde diferentes ángulos cuando surge un reto. Además, sé escuchar y tomo consejo de las opiniones de los demás; no me aferro a un único camino si hay otras formas de llegar al resultado.",
+        p2: "Mi trayectoria es diversa (audiovisual, sonido, educación y operaciones), lo que me ha dado una perspectiva muy práctica. En Artlogic (septiembre 2024 - marzo 2025) y SonidoVivo (desde 2024) he trabajado en montaje técnico y diseño sonoro. También aporto dinamismo por mi experiencia como profesor gestionando grupos, y he aprendido a manejar grandes presupuestos y a navegar la burocracia del sector público tanto en IDARTES como en el Ayuntamiento de Puigcerdà.",
+        p3: "En SaleSupply lideré un equipo de ocho personas en atención multicanal, lo que me enseñó a mantener la calma y la organización bajo presión. Me siento muy cómodo trabajando con perfiles distintos y adaptando mis competencias a las necesidades concretas del equipo, siempre con responsabilidad y orientación al servicio.",
+        p4: "Me interesa conocer mejor los objetivos de <strong>{company}</strong> y conversar sobre cómo mi experiencia transversal puede aportar valor al proyecto. Adjunto mi currículum y comparto mi portfolio para que puedan revisar una muestra de mi trabajo.",
+        p5: "Gracias por su tiempo y consideración. Quedo a su disposición para ampliar cualquier información y conversar sobre mi candidatura.",
+        sign: "Atentamente."
+      },
+      sounddesigner: {
+        subject: "Asunto: candidatura para",
+        greeting: "Estimado equipo de selección:",
+        p1: "Me dirijo a ustedes para presentar mi candidatura al puesto de <strong>{job}</strong> en <strong>{company}</strong>. Como diseñador de sonido y músico, mi creatividad me impulsa a buscar soluciones sonoras desde diferentes ángulos. No me limito a una sola vía; me gusta escuchar las ideas del equipo y probar diferentes enfoques hasta encontrar el resultado óptimo.",
+        p2: "En SonidoVivo (desde 2024) he trabajado en postproducción para cine, documental y publicidad, destacando la limpieza de diálogos y la creación de ambientes y Foley. Mi formación musical me aporta un oído analítico, pero mi enfoque técnico me permite resolver problemas de distorsión o fase con rigor. También he trabajado en Artlogic (septiembre 2024 - marzo 2025), lo que me da una visión global del sonido, tanto en estudio como en directo.",
+        p3: "Aporto dinamismo y una gran capacidad de escucha activa, habilidades que forjé en mi etapa como docente y que me ayudan a colaborar eficazmente con directores y equipos de producción.",
+        p4: "Me interesa conocer mejor los objetivos de <strong>{company}</strong> y conversar sobre cómo mi experiencia en diseño sonoro puede contribuir al éxito del proyecto. Adjunto mi currículum y mi portfolio con muestras de mi trabajo.",
+        p5: "Gracias por su tiempo y consideración. Quedo a su disposición para ampliar cualquier información.",
+        sign: "Atentamente."
+      },
+      teacher: {
+        subject: "Asunto: candidatura para",
+        greeting: "Estimado equipo de selección:",
+        p1: "Me dirijo a ustedes para presentar mi candidatura al puesto de <strong>{job}</strong> en <strong>{company}</strong>. Como docente y músico, aporto un gran dinamismo a las aulas, buscando siempre diferentes caminos para que el alumnado alcance sus objetivos. Me caracterizo por mi escucha activa y mi capacidad para tomar consejo de los demás.",
+        p2: "He trabajado en escuelas municipales (Puigcerdà, 2023) y fundaciones educativas (F.A.C.E., 2013-2014), donde he aprendido a gestionar grupos diversos y a adaptar mi metodología. Además, en IDARTES y en el Ayuntamiento de Puigcerdà he lidiado con la burocracia del sector público y he gestionado grandes presupuestos, habilidades que aportan una perspectiva muy realista a mi trabajo. En la Universitat de Barcelona (2015-2016) coordiné intercambios y orienté a estudiantes.",
+        p3: "Mi objetivo es siempre crear un entorno de aprendizaje inclusivo y estimulante, donde la expresión artística y la escucha activa sean la base.",
+        p4: "Me interesa conocer mejor los objetivos de <strong>{company}</strong> y conversar sobre cómo mi experiencia docente puede contribuir al proyecto. Adjunto mi currículum y mi portfolio.",
+        p5: "Gracias por su tiempo y consideración. Quedo a su disposición para ampliar cualquier información.",
+        sign: "Atentamente."
+      },
+      soundtech: {
+        subject: "Asunto: candidatura para",
+        greeting: "Estimado equipo de selección:",
+        p1: "Me dirijo a ustedes para presentar mi candidatura al puesto de <strong>{job}</strong> en <strong>{company}</strong>. Soy un técnico audiovisual especializado en montaje en directo. Aporto una mentalidad creativa y resolutiva: cuando surge un imprevisto técnico, no me bloqueo, busco soluciones alternativas.",
+        p2: "En Artlogic (septiembre 2024 - marzo 2025) configuré sistemas de sonido, pantallas LED e iluminación. Mi formación musical y mi experiencia en postproducción (SonidoVivo, desde 2024) me permiten entender la cadena de audio al completo. Además, mi experiencia docente (Puigcerdà, 2023) me ha dado un gran dinamismo en el manejo de grupos y la capacidad de escuchar activamente para coordinar equipos bajo presión.",
+        p3: "Me siento cómodo trabajando en entornos exigentes y adaptándome a las necesidades técnicas de cada montaje.",
+        p4: "Me interesa conocer mejor los objetivos de <strong>{company}</strong> y conversar sobre cómo mi experiencia técnica puede asegurar el éxito del proyecto. Adjunto mi currículum.",
+        p5: "Gracias por su tiempo y consideración. Quedo a su disposición para ampliar cualquier información.",
+        sign: "Atentamente."
+      },
+      customerservice: {
+        subject: "Asunto: candidatura para",
+        greeting: "Estimado equipo de selección:",
+        p1: "Me dirijo a ustedes para presentar mi candidatura al puesto de <strong>{job}</strong> en <strong>{company}</strong>. Cuento con sólida experiencia en atención al cliente multicanal y liderazgo. Me distingo por mi escucha activa: sé ponerme en el lugar del cliente y tomar consejo para buscar soluciones creativas que resuelvan sus necesidades.",
+        p2: "En SaleSupply (2021-2023) lideré un equipo de 8 personas gestionando volúmenes diarios de 200 emails, 80 llamadas y 60 chats. Progresé desde abajo, lo que me dio una visión integral. Aporto dinamismo en la gestión de equipos, experiencia en el manejo de grandes presupuestos (IDARTES) y habilidad para gestionar la burocracia del sector público (IDARTES y Ayuntamiento de Puigcerdà).",
+        p3: "También he coordinado actividades formativas y orientado a estudiantes, habilidades que me ayudan a comunicarme con empatía y eficacia.",
+        p4: "Me interesa conocer mejor los objetivos de <strong>{company}</strong> y conversar sobre cómo mi experiencia en operaciones y liderazgo puede aportar valor al proyecto. Adjunto mi currículum.",
+        p5: "Gracias por su tiempo y consideración. Quedo a su disposición para ampliar cualquier información.",
+        sign: "Atentamente."
+      },
+      multimedia: {
+        subject: "Asunto: candidatura para",
+        greeting: "Estimado equipo de selección:",
+        p1: "Me dirijo a ustedes para presentar mi candidatura al puesto de <strong>{job}</strong> en <strong>{company}</strong>. Mi perfil combina la técnica audiovisual con la creatividad digital. Me considero una persona creativa, capaz de buscar soluciones desde diferentes ángulos cuando me enfrento a un reto tecnológico.",
+        p2: "He trabajado en montaje audiovisual en Artlogic (septiembre 2024 - marzo 2025) y en postproducción sonora en SonidoVivo (desde 2024). Además, mi formación en creación de videojuegos (Unity, Unreal Engine) y Adobe Suite me permite adaptarme a distintos softwares. Sé escuchar y tomo consejo del equipo; no me cierro a probar diferentes caminos hasta llegar al resultado.",
+        p3: "Aporto dinamismo (fruto de mi experiencia docente) y una gran capacidad de adaptación a proyectos multidisciplinares.",
+        p4: "Me interesa conocer mejor los objetivos de <strong>{company}</strong> y conversar sobre cómo mi perfil multimedia puede contribuir al proyecto. Adjunto mi currículum y mi portfolio.",
+        p5: "Gracias por su tiempo y consideración. Quedo a su disposición para ampliar cualquier información.",
+        sign: "Atentamente."
+      }
+    },
+    en: {
+      generic: {
+        subject: "Subject: Application for",
+        greeting: "Dear Hiring Team,",
+        p1: "I am writing to apply for the position of <strong>{job}</strong> at <strong>{company}</strong>. I consider myself a creative person, which allows me to look for solutions from different angles when a challenge arises. Furthermore, I am a good listener and take advice from others; I don't stick to a single path if there are other ways to achieve the result.",
+        p2: "My background is diverse (audiovisual, sound, education, and operations), giving me a very practical perspective. At Artlogic (Sep 2024 - Mar 2025) and SonidoVivo (since 2024), I have worked in technical setup and sound design. I also bring dynamism from my teaching experience managing groups, and I have learned to manage large budgets and navigate public sector bureaucracy at both IDARTES and Puigcerdà City Council.",
+        p3: "At SaleSupply, I led a team of eight in multichannel customer service, which taught me to stay calm and organized under pressure. I am very comfortable working with diverse profiles and adapting my skills to the specific needs of the team, always with responsibility and a service-oriented mindset.",
+        p4: "I am keen to learn more about <strong>{company}</strong>'s goals and to discuss how my cross-functional experience can add value to the project. I have attached my CV and shared my portfolio for your review.",
+        p5: "Thank you for your time and consideration. I am available to provide further information and discuss my application.",
+        sign: "Sincerely,"
+      },
+      sounddesigner: {
+        subject: "Subject: Application for",
+        greeting: "Dear Hiring Team,",
+        p1: "I am writing to apply for the position of <strong>{job}</strong> at <strong>{company}</strong>. As a sound designer and musician, my creativity drives me to find sound solutions from different angles. I don't limit myself to a single path; I like to listen to the team's ideas and try different approaches until I find the optimal result.",
+        p2: "At SonidoVivo (since 2024), I have worked in post-production for film, documentary, and advertising, focusing on dialogue editing and creating ambiences and Foley. My musical background gives me an analytical ear, but my technical approach allows me to solve distortion or phase issues with rigor. I have also worked at Artlogic (Sep 2024 - Mar 2025), giving me a global view of sound, both in the studio and live.",
+        p3: "I bring dynamism and a great capacity for active listening, skills I forged during my teaching career, which help me collaborate effectively with directors and production teams.",
+        p4: "I am eager to learn more about <strong>{company}</strong>'s goals and discuss how my sound design experience can contribute to the success of the project. I have attached my CV and portfolio.",
+        p5: "Thank you for your time and consideration. I am available to provide further information.",
+        sign: "Sincerely,"
+      },
+      teacher: {
+        subject: "Subject: Application for",
+        greeting: "Dear Hiring Team,",
+        p1: "I am writing to apply for the position of <strong>{job}</strong> at <strong>{company}</strong>. As a teacher and musician, I bring great dynamism to the classroom, always looking for different paths for students to achieve their goals. I am characterized by my active listening and my ability to take advice from others.",
+        p2: "I have worked in municipal schools (Puigcerdà, 2023) and educational foundations (F.A.C.E., 2013-2014), where I have learned to manage diverse groups and adapt my methodology. Additionally, at IDARTES and Puigcerdà City Council, I have dealt with public sector bureaucracy and managed large budgets, skills that bring a very realistic perspective to my work. At the University of Barcelona (2015-2016), I coordinated exchanges and guided students.",
+        p3: "My goal is always to create an inclusive and stimulating learning environment, where artistic expression and active listening are the foundation.",
+        p4: "I am eager to learn more about <strong>{company}</strong>'s goals and discuss how my teaching experience can contribute to the project. I have attached my CV and portfolio.",
+        p5: "Thank you for your time and consideration. I am available to provide further information.",
+        sign: "Sincerely,"
+      },
+      soundtech: {
+        subject: "Subject: Application for",
+        greeting: "Dear Hiring Team,",
+        p1: "I am writing to apply for the position of <strong>{job}</strong> at <strong>{company}</strong>. I am an audiovisual technician specialized in live setup. I bring a creative and resourceful mindset: when an unforeseen technical issue arises, I don't freeze; I look for alternative solutions.",
+        p2: "At Artlogic (Sep 2024 - Mar 2025), I configured sound systems, LED screens, and lighting. My musical training and my post-production experience (SonidoVivo, since 2024) allow me to understand the entire audio chain. Furthermore, my teaching experience (Puigcerdà, 2023) has given me great dynamism in group management and the ability to actively listen to coordinate teams under pressure.",
+        p3: "I am comfortable working in demanding environments and adapting to the technical needs of each setup.",
+        p4: "I am eager to learn more about <strong>{company}</strong>'s goals and discuss how my technical experience can ensure the success of the project. I have attached my CV.",
+        p5: "Thank you for your time and consideration. I am available to provide further information.",
+        sign: "Sincerely,"
+      },
+      customerservice: {
+        subject: "Subject: Application for",
+        greeting: "Dear Hiring Team,",
+        p1: "I am writing to apply for the position of <strong>{job}</strong> at <strong>{company}</strong>. I have solid experience in multichannel customer service and leadership. I stand out for my active listening: I can put myself in the customer's shoes and take advice to find creative solutions that meet their needs.",
+        p2: "At SaleSupply (2021-2023), I led a team of 8 people, managing daily volumes of 200 emails, 80 calls, and 60 chats. I progressed from the ground up, giving me a comprehensive view. I bring dynamism to team management, experience in handling large budgets (IDARTES), and the ability to navigate public sector bureaucracy (IDARTES and Puigcerdà City Council).",
+        p3: "I have also coordinated training activities and guided students, skills that help me communicate with empathy and effectiveness.",
+        p4: "I am eager to learn more about <strong>{company}</strong>'s goals and discuss how my experience in operations and leadership can add value to the project. I have attached my CV.",
+        p5: "Thank you for your time and consideration. I am available to provide further information.",
+        sign: "Sincerely,"
+      },
+      multimedia: {
+        subject: "Subject: Application for",
+        greeting: "Dear Hiring Team,",
+        p1: "I am writing to apply for the position of <strong>{job}</strong> at <strong>{company}</strong>. My profile combines audiovisual technique with digital creativity. I consider myself a creative person, capable of looking for solutions from different angles when facing a technological challenge.",
+        p2: "I have worked in audiovisual setup at Artlogic (Sep 2024 - Mar 2025) and in sound post-production at SonidoVivo (since 2024). Additionally, my training in video game creation (Unity, Unreal Engine) and Adobe Suite allows me to adapt to different software. I listen and take advice from the team; I am not closed off to trying different paths until reaching the result.",
+        p3: "I bring dynamism (from my teaching experience) and a great capacity to adapt to multidisciplinary projects.",
+        p4: "I am eager to learn more about <strong>{company}</strong>'s goals and discuss how my multimedia profile can contribute to the project. I have attached my CV and portfolio.",
+        p5: "Thank you for your time and consideration. I am available to provide further information.",
+        sign: "Sincerely,"
+      }
+    },
+    ca: {
+      generic: {
+        subject: "Assumpte: candidatura per a",
+        greeting: "Benvolgut equip de selecció:",
+        p1: "Em dirigeixo a vosaltres per presentar la meva candidatura al lloc de <strong>{job}</strong> a <strong>{company}</strong>. Em considero una persona creativa, cosa que em permet buscar solucions des de diferents angles quan sorgeix un repte. A més, sé escoltar i prenc consell de les opinions dels altres; no m'aferro a un únic camí si hi ha altres formes d'arribar al resultat.",
+        p2: "La meva trajectòria és diversa (audiovisual, so, educació i operacions), cosa que m'ha donat una perspectiva molt pràctica. A Artlogic (setembre 2024 - març 2025) i SonidoVivo (des de 2024) he treballat en muntatge tècnic i disseny sonor. També aporto dinamisme per la meva experiència com a professor gestionant grups, i he après a manejar grans pressupostos i a navegar la burocràcia del sector públic tant a IDARTES com a l'Ajuntament de Puigcerdà.",
+        p3: "A SaleSupply vaig liderar un equip de vuit persones en atenció multicanal, cosa que em va ensenyar a mantenir la calma i l'organització sota pressió. Em sento molt còmode treballant amb perfils diferents i adaptant les meves competències a les necessitats concretes de l'equip, sempre amb responsabilitat i orientació al servei.",
+        p4: "M'interessa conèixer millor els objectius de <strong>{company}</strong> i conversar sobre com la meva experiència transversal pot aportar valor al projecte. Adjunto el meu currículum i comparteixo el meu portfolio perquè pugueu revisar una mostra de la meva feina.",
+        p5: "Gràcies pel vostre temps i consideració. Quedo a la vostra disposició per ampliar qualsevol informació i conversar sobre la meva candidatura.",
+        sign: "Atentament,"
+      },
+      sounddesigner: {
+        subject: "Assumpte: candidatura per a",
+        greeting: "Benvolgut equip de selecció:",
+        p1: "Em dirigeixo a vosaltres per presentar la meva candidatura al lloc de <strong>{job}</strong> a <strong>{company}</strong>. Com a dissenyador de so i músic, la meva creativitat m'impulsa a buscar solucions sonores des de diferents angles. No em limito a una sola via; m'agrada escoltar les idees de l'equip i provar diferents enfocaments fins a trobar el resultat òptim.",
+        p2: "A SonidoVivo (des de 2024) he treballat en postproducció per a cinema, documental i publicitat, destacant la neteja de diàlegs i la creació d'ambients i Foley. La meva formació musical em proporciona una oïda analítica, però el meu enfocament tècnic em permet resoldre problemes de distorsió o fase amb rigor. També he treballat a Artlogic (setembre 2024 - març 2025), cosa que em dóna una visió global del so, tant en estudi com en directe.",
+        p3: "Aporto dinamisme i una gran capacitat d'escolta activa, habilitats que vaig forjar en la meva etapa com a docent i que m'ajuden a col·laborar eficaçment amb directors i equips de producció.",
+        p4: "M'interessa conèixer millor els objectius de <strong>{company}</strong> i conversar sobre com la meva experiència en disseny sonor pot contribuir a l'èxit del projecte. Adjunto el meu currículum i el meu portfolio amb mostres de la meva feina.",
+        p5: "Gràcies pel vostre temps i consideració. Quedo a la vostra disposició per ampliar qualsevol informació.",
+        sign: "Atentament,"
+      },
+      teacher: {
+        subject: "Assumpte: candidatura per a",
+        greeting: "Benvolgut equip de selecció:",
+        p1: "Em dirigeixo a vosaltres per presentar la meva candidatura al lloc de <strong>{job}</strong> a <strong>{company}</strong>. Com a docent i músic, aporto un gran dinamisme a les aules, buscant sempre diferents camins perquè l'alumnat assoleixi els seus objectius. Em caracteritzo per la meva escolta activa i la meva capacitat per prendre consell dels altres.",
+        p2: "He treballat en escoles municipals (Puigcerdà, 2023) i fundacions educatives (F.A.C.E., 2013-2014), on he après a gestionar grups diversos i a adaptar la meva metodologia. A més, a IDARTES i a l'Ajuntament de Puigcerdà he lidiat amb la burocràcia del sector públic i he gestionat grans pressupostos, habilitats que aporten una perspectiva molt realista a la meva feina. A la Universitat de Barcelona (2015-2016) vaig coordinar intercanvis i vaig orientar estudiants.",
+        p3: "El meu objectiu és sempre crear un entorn d'aprenentatge inclusiu i estimulant, on l'expressió artística i l'escolta activa siguin la base.",
+        p4: "M'interessa conèixer millor els objectius de <strong>{company}</strong> i conversar sobre com la meva experiència docent pot contribuir al projecte. Adjunto el meu currículum i el meu portfolio.",
+        p5: "Gràcies pel vostre temps i consideració. Quedo a la vostra disposició per ampliar qualsevol informació.",
+        sign: "Atentament,"
+      },
+      soundtech: {
+        subject: "Assumpte: candidatura per a",
+        greeting: "Benvolgut equip de selecció:",
+        p1: "Em dirigeixo a vosaltres per presentar la meva candidatura al lloc de <strong>{job}</strong> a <strong>{company}</strong>. Sóc un tècnic audiovisual especialitzat en muntatge en directe. Aporto una mentalitat creativa i resolutiva: quan sorgeix un imprevist tècnic, no em bloquejo, busco solucions alternatives.",
+        p2: "A Artlogic (setembre 2024 - març 2025) vaig configurar sistemes de so, pantalles LED i il·luminació. La meva formació musical i la meva experiència en postproducció (SonidoVivo, des de 2024) em permeten entendre la cadena d'àudio al complet. A més, la meva experiència docent (Puigcerdà, 2023) m'ha donat un gran dinamisme en el maneig de grups i la capacitat d'escoltar activament per coordinar equips sota pressió.",
+        p3: "Em sento còmode treballant en entorns exigents i adaptant-me a les necessitats tècniques de cada muntatge.",
+        p4: "M'interessa conèixer millor els objectius de <strong>{company}</strong> i conversar sobre com la meva experiència tècnica pot assegurar l'èxit del projecte. Adjunto el meu currículum.",
+        p5: "Gràcies pel vostre temps i consideració. Quedo a la vostra disposició per ampliar qualsevol informació.",
+        sign: "Atentament,"
+      },
+      customerservice: {
+        subject: "Assumpte: candidatura per a",
+        greeting: "Benvolgut equip de selecció:",
+        p1: "Em dirigeixo a vosaltres per presentar la meva candidatura al lloc de <strong>{job}</strong> a <strong>{company}</strong>. Tinc sòlida experiència en atenció al client multicanal i lideratge. Em distingeixo per la meva escolta activa: sé posar-me al lloc del client i prendre consell per buscar solucions creatives que resolguin les seves necessitats.",
+        p2: "A SaleSupply (2021-2023) vaig liderar un equip de 8 persones gestionant volums diaris de 200 emails, 80 trucades i 60 xats. Vaig progressar des de baix, cosa que em va donar una visió integral. Aporto dinamisme en la gestió d'equips, experiència en el maneig de grans pressupostos (IDARTES) i habilitat per gestionar la burocràcia del sector públic (IDARTES i Ajuntament de Puigcerdà).",
+        p3: "També he coordinat activitats formatives i orientat estudiants, habilitats que m'ajuden a comunicar-me amb empatia i eficàcia.",
+        p4: "M'interessa conèixer millor els objectius de <strong>{company}</strong> i conversar sobre com la meva experiència en operacions i lideratge pot aportar valor al projecte. Adjunto el meu currículum.",
+        p5: "Gràcies pel vostre temps i consideració. Quedo a la vostra disposició per ampliar qualsevol informació.",
+        sign: "Atentament,"
+      },
+      multimedia: {
+        subject: "Assumpte: candidatura per a",
+        greeting: "Benvolgut equip de selecció:",
+        p1: "Em dirigeixo a vosaltres per presentar la meva candidatura al lloc de <strong>{job}</strong> a <strong>{company}</strong>. El meu perfil combina la tècnica audiovisual amb la creativitat digital. Em considero una persona creativa, capaç de buscar solucions des de diferents angles quan m'enfronto a un repte tecnològic.",
+        p2: "He treballat en muntatge audiovisual a Artlogic (setembre 2024 - març 2025) i en postproducció sonora a SonidoVivo (des de 2024). A més, la meva formació en creació de videojocs (Unity, Unreal Engine) i Adobe Suite em permet adaptar-me a diferents programaris. Sé escoltar i prenc consell de l'equip; no em tanco a provar diferents camins fins a arribar al resultat.",
+        p3: "Aporto dinamisme (fruit de la meva experiència docent) i una gran capacitat d'adaptació a projectes multidisciplinaris.",
+        p4: "M'interessa conèixer millor els objectius de <strong>{company}</strong> i conversar sobre com el meu perfil multimèdia pot contribuir al projecte. Adjunto el meu currículum i el meu portfolio.",
+        p5: "Gràcies pel vostre temps i consideració. Quedo a la vostra disposició per ampliar qualsevol informació.",
+        sign: "Atentament,"
+      }
+    }
+  };
+
+  const subtitles = {
+    es: {
+      generic: "PERFIL POLIVALENTE · AUDIOVISUAL · SONIDO · OPERACIONES · EDUCACIÓN",
+      sounddesigner: "DISEÑADOR DE SONIDO · POSTPRODUCCIÓN · EDICIÓN DE DIÁLOGOS",
+      teacher: "DOCENTE Y PROFESOR DE MÚSICA · COORDINADOR FORMATIVO",
+      soundtech: "TÉCNICO DE SONIDO Y AUDIOVISUAL · MONTAJE EN DIRECTO",
+      customerservice: "TEAM LEADER · ATENCIÓN AL CLIENTE · OPERACIONES",
+      multimedia: "TÉCNICO MULTIMEDIA · AUDIOVISUAL · ENTORNOS DIGITALES"
+    },
+    en: {
+      generic: "VERSATILE PROFESSIONAL · AUDIOVISUAL · SOUND · OPERATIONS · EDUCATION",
+      sounddesigner: "SOUND DESIGNER · POST-PRODUCTION · DIALOGUE EDITING",
+      teacher: "TEACHER & MUSIC EDUCATOR · TRAINING COORDINATOR",
+      soundtech: "SOUND & AUDIOVISUAL TECHNICIAN · LIVE SETUP",
+      customerservice: "TEAM LEADER · CUSTOMER SERVICE · OPERATIONS",
+      multimedia: "MULTIMEDIA TECHNICIAN · AUDIOVISUAL · DIGITAL ENVIRONMENTS"
+    },
+    ca: {
+      generic: "PERFIL POLIVALENT · AUDIOVISUAL · SO · OPERACIONS · EDUCACIÓ",
+      sounddesigner: "DISSENYADOR DE SO · POSTPRODUCCIÓ · EDICIÓ DE DIÀLEGS",
+      teacher: "DOCENT I PROFESSOR DE MÚSICA · COORDINADOR FORMATIU",
+      soundtech: "TÈCNIC DE SO I AUDIOVISUAL · MUNTATGE EN DIRECTE",
+      customerservice: "TEAM LEADER · ATENCIÓ AL CLIENT · OPERACIONS",
+      multimedia: "TÈCNIC MULTIMÈDIA · AUDIOVISUAL · ENTORNS DIGITALS"
+    }
+  };
+
+  function switchView(view) {
+    document.body.classList.remove('view-cv', 'view-cover');
+    document.body.classList.add(view);
+
+    document.querySelectorAll('.view-block').forEach(el => el.classList.remove('active-view'));
+    document.getElementById(view).classList.add('active-view');
+
+    updateLetterData();
+  }
+
+  function switchLang(lang) {
+    currentLang = lang;
+    updateDisplay();
+    updateLetterData();
+  }
+
+  function switchProfile(profile) {
+    currentProfile = profile;
+    updateDisplay();
+    updateLetterData();
+  }
+
+  function updateDisplay() {
+    document.querySelectorAll('.profile-block').forEach(el => {
+      el.classList.remove('active-profile');
+    });
+    document.getElementById('prof-' + currentProfile).classList.add('active-profile');
+
+    document.querySelectorAll('.profile-block.active-profile .lang-block').forEach(el => {
+      el.classList.remove('active-lang');
+    });
+    document.querySelector(`#prof-${currentProfile} .lang-${currentLang}`).classList.add('active-lang');
+  }
+
+  function switchTemplate(templateName) {
+    document.body.classList.remove('template-classic', 'template-minimal', 'template-corporate');
+    document.body.classList.add(templateName);
+  }
+
+  function changeColor(colorHex) {
+    document.documentElement.style.setProperty('--accent', colorHex);
+  }
+
+  function togglePhoto(isChecked) {
+    if(isChecked) {
+      document.body.classList.remove('hide-photo');
+    } else {
+      document.body.classList.add('hide-photo');
+    }
+  }
+
+  function updateLetterData() {
+    const companyInput = document.getElementById('inputCompany').value.trim();
+    const jobInput = document.getElementById('inputJob').value.trim();
+
+    document.getElementById('cover-subtitle').textContent = subtitles[currentLang][currentProfile];
+
+    const data = letterData[currentLang][currentProfile];
+
+    const today = new Date();
+    const options = { year: 'numeric', month: 'long', day: 'numeric' };
+    const dateStr = today.toLocaleDateString(currentLang === 'es' ? 'es-ES' : (currentLang === 'en' ? 'en-GB' : 'ca-ES'), options);
+
+    // Lógica para P1
+    let p1 = data.p1;
+    if (companyInput && jobInput) {
+      p1 = p1.replace(/{job}/g, `<strong>${jobInput}</strong>`).replace(/{company}/g, `<strong>${companyInput}</strong>`);
+    } else if (jobInput) {
+      if (currentLang === 'es') p1 = p1.replace("al puesto de <strong>{job}</strong> en <strong>{company}</strong>", `al puesto de <strong>${jobInput}</strong>`);
+      if (currentLang === 'en') p1 = p1.replace("the position of <strong>{job}</strong> at <strong>{company}</strong>", `the position of <strong>${jobInput}</strong>`);
+      if (currentLang === 'ca') p1 = p1.replace("al lloc de <strong>{job}</strong> a <strong>{company}</strong>", `al lloc de <strong>${jobInput}</strong>`);
+    } else if (companyInput) {
+      if (currentLang === 'es') p1 = p1.replace("al puesto de <strong>{job}</strong> en <strong>{company}</strong>", `en <strong>${companyInput}</strong>`);
+      if (currentLang === 'en') p1 = p1.replace("the position of <strong>{job}</strong> at <strong>{company}</strong>", `at <strong>${companyInput}</strong>`);
+      if (currentLang === 'ca') p1 = p1.replace("al lloc de <strong>{job}</strong> a <strong>{company}</strong>", `a <strong>${companyInput}</strong>`);
+    } else {
+      if (currentLang === 'es') p1 = p1.replace("al puesto de <strong>{job}</strong> en <strong>{company}</strong>", "para esta oportunidad");
+      if (currentLang === 'en') p1 = p1.replace("the position of <strong>{job}</strong> at <strong>{company}</strong>", "for this opportunity");
+      if (currentLang === 'ca') p1 = p1.replace("al lloc de <strong>{job}</strong> a <strong>{company}</strong>", "per a aquesta oportunitat");
+    }
+
+    // Lógica para P4 (solo empresa)
+    let p4 = data.p4;
+    if (companyInput) {
+      p4 = p4.replace(/{company}/g, `<strong>${companyInput}</strong>`);
+    } else {
+      if (currentLang === 'es') p4 = p4.replace("<strong>{company}</strong>", "la empresa");
+      if (currentLang === 'en') p4 = p4.replace("<strong>{company}</strong>", "the company");
+      if (currentLang === 'ca') p4 = p4.replace("<strong>{company}</strong>", "l'empresa");
+    }
+
+    let html = `<div class="letter-date">Barcelona, ${dateStr}</div>`;
+    if (companyInput) {
+      html += `<p>A la atención del equipo de selección de <strong>${companyInput}</strong></p>`;
+    } else {
+      html += `<p>A la atención del equipo de selección</p>`;
+    }
+
+    let subjectText = data.subject;
+    if (jobInput) {
+      subjectText += ` <strong>${jobInput}</strong>`;
+    } else {
+      subjectText = currentLang === 'es' ? "Asunto: Candidatura espontánea" : (currentLang === 'en' ? "Subject: Spontaneous Application" : "Assumpte: Candidatura espontània");
+    }
+    html += `<p class="letter-subject">${subjectText}</p>`;
+
+    html += `<p>${data.greeting}</p>`;
+    html += `<p>${p1}</p>`;
+    html += `<p>${data.p2}</p>`;
+    html += `<p>${data.p3}</p>`;
+    html += `<p>${p4}</p>`;
+    html += `<p>${data.p5}</p>`;
+    html += `<div class="letter-footer">`;
+    html += `<p>${data.sign}</p>`;
+    html += `<p><strong>Juan David Segura Dueñas</strong></p>`;
+    html += `</div>`;
+
+    document.getElementById('cover-content').innerHTML = html;
+  }
+
+  function printVer(ver) {
+    if (!['v1', 'v2', 'v3'].includes(ver)) return;
+
+    document.body.classList.remove('v1', 'v2', 'v3');
+    document.body.classList.add(ver);
+    updateDisplay();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => window.print());
+    });
+  }
+
+  window.onload = updateLetterData;
+</script>
+</body>
+</html>

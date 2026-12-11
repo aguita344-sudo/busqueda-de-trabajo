@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Seguimiento de Postulaciones · Juan David Segura</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --bg:#f7f5f0;
+    --surface:#ffffff;
+    --ink:#2d2d2d;
+    --muted:#6b6b6b;
+    --accent:#7a9e9f;
+    --accent-dark:#5c8081;
+    --soft-green:#d7e8e8;
+    --soft-rose:#f0e0df;
+    --soft-blue:#e4eaf2;
+    --line:#dcd6ce;
+    --border:#e8e3db;
+    --radius:12px;
+    --shadow:0 4px 14px rgba(0,0,0,0.06);
+    --font-main: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+
+    /* Colores por estado */
+    --st-nueva-bg:#e4eaf2;      --st-nueva-bd:#a9c0dd;      --st-nueva-tx:#2f5f8f;
+    --st-enviada-bg:#d7e8e8;    --st-enviada-bd:#9ec6c7;    --st-enviada-tx:#2f6b6c;
+    --st-entrevista-bg:#f7efc9; --st-entrevista-bd:#e0cc7a; --st-entrevista-tx:#8a6d1a;
+    --st-espera-bg:#fae3cc;     --st-espera-bd:#e8b98a;     --st-espera-tx:#a15f1c;
+    --st-rechazada-bg:#f6d9d7;  --st-rechazada-bd:#e0a8a4;  --st-rechazada-tx:#9c3b36;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    font-family: var(--font-main);
+    color: var(--ink);
+    background: var(--bg);
+    margin:0;
+    padding:0;
+    line-height:1.55;
+  }
+
+  .container{
+    max-width:1100px;
+    margin:0 auto;
+    padding:40px 20px 120px;
+  }
+
+  header{ text-align:center; margin-bottom:40px; padding:30px 0; }
+
+  h1{
+    font-size:2rem; font-weight:600; margin:0 0 10px;
+    color:var(--ink); letter-spacing:-0.02em;
+  }
+
+  .subtitle{ color:var(--muted); font-size:1rem; margin:0; }
+
+  /* Barra de progreso */
+  .progress-card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:24px 30px; margin-bottom:32px;
+    box-shadow:var(--shadow); display:flex; align-items:center;
+    gap:24px; flex-wrap:wrap;
+  }
+  .progress-title{ font-size:0.95rem; font-weight:600; margin:0; flex-shrink:0; }
+  .progress-ring-wrapper{ flex-shrink:0; width:96px; height:96px; position:relative; }
+  .progress-ring{ width:100%; height:100%; transform:rotate(-90deg); }
+  .progress-ring circle{ fill:none; stroke:var(--line); stroke-width:8; stroke-linecap:round; }
+  .progress-ring .ring-progress{
+    stroke:var(--accent); stroke-dasharray:283; stroke-dashoffset:283;
+    transition:stroke-dashoffset 0.8s ease;
+  }
+  .progress-text{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; font-size:0.75rem;
+    color:var(--muted); pointer-events:none;
+  }
+  .progress-text .percent{ font-size:1.1rem; font-weight:700; color:var(--accent-dark); }
+  .progress-stats{ flex:1; display:flex; gap:24px; flex-wrap:wrap; }
+  .stat-item{ display:flex; flex-direction:column; gap:4px; }
+  .stat-label{ font-size:0.8rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
+  .stat-value{ font-size:1.3rem; font-weight:700; color:var(--ink); }
+  .stat-value.good{ color:var(--accent-dark); }
+
+  /* Barra de acciones superior (Guardar / Exportar / Resumen) */
+  .top-actions{
+    display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;
+    margin-bottom:16px;
+  }
+
+  button{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:10px 18px; border:none; border-radius:8px;
+    font-size:0.9rem; font-weight:600; cursor:pointer;
+    transition:all 0.2s ease; font-family:inherit;
+  }
+  button.primary{
+    background:var(--accent); color:#fff;
+    box-shadow:0 2px 6px rgba(122,158,159,0.25);
+  }
+  button.primary:hover{
+    background:var(--accent-dark); transform:translateY(-1px);
+    box-shadow:0 4px 10px rgba(122,158,159,0.35);
+  }
+  button.secondary{
+    background:var(--surface); color:var(--ink); border:1px solid var(--border);
+  }
+  button.secondary:hover{ background:#f2eee8; border-color:var(--line); }
+  button.success{
+    background:#3a8f6e; color:#fff;
+  }
+  button.success:hover{ background:#2f775a; }
+  button.danger{ background:var(--soft-rose); color:#a65a56; border:1px solid #e4c9c7; }
+  button.danger:hover{ background:#eacfcb; }
+
+  /* Botón flotante "+" abajo derecha */
+  .fab{
+    position:fixed; right:24px; bottom:24px; z-index:900;
+    width:60px; height:60px; border-radius:50%;
+    background:var(--accent); color:#fff;
+    font-size:2rem; line-height:1; padding:0; border:none;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 18px rgba(122,158,159,0.45);
+    cursor:pointer; transition:all 0.2s ease;
+  }
+  .fab:hover{ background:var(--accent-dark); transform:scale(1.08); }
+
+  /* Botón flotante resumen abajo derecha (encima del +) */
+  .fab-summary{
+    position:fixed; right:24px; bottom:96px; z-index:900;
+    width:60px; height:60px; border-radius:50%;
+    background:#4a6a7a; color:#fff;
+    font-size:1.5rem; line-height:1; padding:0; border:none;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 18px rgba(74,106,122,0.45);
+    cursor:pointer; transition:all 0.2s ease;
+  }
+  .fab-summary:hover{ background:#39545f; transform:scale(1.08); }
+
+  /* Botón flotante ranking abajo derecha (encima del resumen) */
+  .fab-ranking{
+    position:fixed; right:24px; bottom:168px; z-index:900;
+    width:60px; height:60px; border-radius:50%;
+    background:#8a63b8; color:#fff;
+    font-size:1.5rem; line-height:1; padding:0; border:none;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 18px rgba(138,99,184,0.45);
+    cursor:pointer; transition:all 0.2s ease;
+  }
+  .fab-ranking:hover{ background:#6d4aa3; transform:scale(1.08); }
+
+  /* Panel flotante de progreso del checklist - vinculado al estado */
+  .progress-panel{
+    position:fixed; left:16px; top:16px; width:280px; max-height:80vh;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow); z-index:950;
+    display:flex; flex-direction:column; overflow:hidden; font-size:0.85rem;
+  }
+  .progress-panel-header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 14px; background:var(--accent); color:#fff;
+    cursor:pointer; user-select:none; font-weight:600;
+  }
+  .progress-panel-header .chev{ transition:transform 0.2s; }
+  .progress-panel.collapsed .chev{ transform:rotate(-90deg); }
+  .progress-panel-body{
+    overflow-y:auto; padding:8px 12px 12px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .progress-panel.collapsed .progress-panel-body{ display:none; }
+  .progress-panel-empty{ padding:14px; text-align:center; color:var(--muted); }
+  .progress-item{
+    border:1px solid var(--border); border-left:5px solid #b9b9b9;
+    border-radius:8px; padding:8px 10px; background:#fbf9f4;
+  }
+  .progress-item.status-blue{ border-left-color:#4a7bb5; background:#e4eaf2; }
+  .progress-item.status-yellow{ border-left-color:#d4b83a; background:#fff4cc; }
+  .progress-item.status-orange{ border-left-color:#e08a2e; background:#fae3cc; }
+  .progress-item.status-green{ border-left-color:#3a8f6e; background:#d7e8e8; }
+  .progress-item.status-purple{ border-left-color:#8a63b8; background:#eee4f7; }
+  .progress-item.status-red{ border-left-color:#c0463f; background:#f6d9d7; }
+  .pi-entity{ font-weight:700; margin-bottom:2px; word-break:break-word; }
+  .pi-puesto{ color:var(--muted); font-size:0.78rem; margin-bottom:6px; word-break:break-word; }
+  .pi-estado{
+    display:inline-flex; align-items:center; gap:6px; padding:2px 8px;
+    border-radius:999px; font-size:0.7rem; font-weight:700; margin-bottom:6px;
+  }
+  .pi-estado.status-blue{ background:#e4eaf2; color:#2f5f8f; }
+  .pi-estado.status-yellow{ background:#fff4cc; color:#725d00; }
+  .pi-estado.status-orange{ background:#fae3cc; color:#a15f1c; }
+  .pi-estado.status-purple{ background:#eee4f7; color:#684794; }
+  .pi-estado.status-green{ background:#d7e8e8; color:#2f6b6c; }
+  .pi-estado.status-red{ background:#f6d9d7; color:#9c3b36; }
+  .progress-bar-track{
+    width:100%; height:8px; background:#ecebe8; border-radius:999px;
+    overflow:hidden; margin-bottom:4px;
+  }
+  .progress-bar-fill{
+    height:100%; border-radius:999px; background:var(--accent);
+    transition:width 0.3s ease;
+  }
+  .pi-meta{ display:flex; justify-content:space-between; gap:8px; font-size:0.74rem; color:var(--muted); }
+  .pi-status{ font-weight:700; }
+
+  /* Panel flotante de Ranking Temático */
+  .ranking-panel{
+    position:fixed; right:16px; top:16px; width:320px; max-height:80vh;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow); z-index:950;
+    display:flex; flex-direction:column; overflow:hidden; font-size:0.85rem;
+  }
+  .ranking-panel-header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 14px; background:#8a63b8; color:#fff;
+    cursor:pointer; user-select:none; font-weight:600;
+  }
+  .ranking-panel-header .chev{ transition:transform 0.2s; }
+  .ranking-panel.collapsed .chev{ transform:rotate(-90deg); }
+  .ranking-panel-body{
+    overflow-y:auto; padding:8px 12px 12px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .ranking-panel.collapsed .ranking-panel-body{ display:none; }
+  .ranking-panel-empty{ padding:14px; text-align:center; color:var(--muted); }
+  .ranking-item{
+    border:1px solid var(--border); border-radius:8px; padding:10px 12px; background:#fbf9f4;
+  }
+  .ranking-item:hover{ background:#f3efe8; }
+  .ri-theme{ font-weight:700; margin-bottom:6px; font-size:0.85rem; }
+  .ri-stats{
+    display:flex; gap:12px; flex-wrap:wrap; margin-bottom:6px;
+  }
+  .ri-stat{
+    display:flex; flex-direction:column; gap:2px;
+  }
+  .ri-stat-label{ font-size:0.65rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); }
+  .ri-stat-value{ font-size:1rem; font-weight:700; }
+  .ri-stat-value.found{ color:#4a7bb5; }
+  .ri-stat-value.applied{ color:#3a8f6e; }
+  .ri-stat-value.pending{ color:#e08a2e; }
+  .ri-progress-track{
+    width:100%; height:6px; background:#ecebe8; border-radius:999px; overflow:hidden;
+  }
+  .ri-progress-fill{
+    height:100%; border-radius:999px; background:linear-gradient(90deg, #8a63b8, #a885d0);
+    transition:width 0.3s ease;
+  }
+  .ri-ratio{ font-size:0.7rem; color:var(--muted); margin-top:4px; text-align:right; }
+
+  /* Modal genérico */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(30,30,30,0.45);
+    backdrop-filter:blur(2px); display:flex; align-items:center;
+    justify-content:center; padding:20px; z-index:1000;
+    opacity:0; visibility:hidden;
+    transition:opacity 0.25s ease, visibility 0.25s ease;
+  }
+  .modal-overlay.active{ opacity:1; visibility:visible; }
+  .modal{
+    background:var(--surface); border-radius:var(--radius);
+    box-shadow:0 20px 50px rgba(0,0,0,0.2);
+    width:100%; max-width:560px; max-height:90vh; overflow-y:auto;
+    transform:translateY(20px) scale(0.98);
+    transition:transform 0.25s ease;
+  }
+  .modal-overlay.active .modal{ transform:translateY(0) scale(1); }
+
+  /* Modal resumen más ancho */
+  .modal.wide{ max-width:720px; }
+
+  .modal-header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 24px; border-bottom:1px solid var(--border);
+  }
+  .modal-header h2{ font-size:1.15rem; margin:0; font-weight:600; }
+  .modal-close{
+    background:none; border:none; font-size:1.5rem; line-height:1;
+    color:var(--muted); cursor:pointer; padding:4px 8px;
+    border-radius:6px; transition:background 0.2s;
+  }
+  .modal-close:hover{ background:#f2eee8; color:var(--ink); }
+
+  .modal-body{ padding:24px; display:flex; flex-direction:column; gap:14px; }
+
+  .form-group{ display:flex; flex-direction:column; gap:6px; }
+  .form-group label{
+    font-size:0.8rem; font-weight:600; color:var(--muted);
+    text-transform:uppercase; letter-spacing:0.05em;
+  }
+  .form-group input, .form-group select{
+    padding:10px 12px; border:1px solid var(--border); border-radius:8px;
+    font-size:0.9rem; font-family:inherit; background:#fff;
+    color:var(--ink); width:100%;
+  }
+  .form-group input:focus, .form-group select:focus{
+    outline:none; border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(122,158,159,0.18);
+  }
+  .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .status-initial{ margin:0; color:var(--muted); font-size:0.9rem; }
+
+  .modal-footer{
+    display:flex; justify-content:flex-end; gap:10px;
+    padding:16px 24px; border-top:1px solid var(--border);
+    background:#fbf9f4; border-radius:0 0 var(--radius) var(--radius);
+  }
+
+  /* Tabla */
+  .table-card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow);
+    overflow:hidden; margin-bottom:32px;
+  }
+  .table-header{
+    padding:16px 24px; border-bottom:1px solid var(--border);
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:12px;
+  }
+  .table-header h3{ font-size:1rem; margin:0; font-weight:600; }
+  .count-badge{
+    font-size:0.85rem; padding:4px 10px; border-radius:20px;
+    background:var(--soft-blue); color:#4a6a7a; font-weight:600;
+  }
+  .table-wrapper{ overflow-x:auto; }
+  table{
+    width:100%; border-collapse:collapse; font-size:0.9rem;
+    min-width:850px;
+  }
+  th{
+    background:#f9f7f2; color:var(--muted); font-weight:600;
+    text-align:left; padding:14px 24px; font-size:0.8rem;
+    text-transform:uppercase; letter-spacing:0.05em;
+    border-bottom:1px solid var(--border);
+  }
+  td{ padding:14px 24px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  tr:hover{ background:#fbf9f4; }
+  tr:last-child td{ border-bottom:none; }
+
+  /* Estado y color de toda la fila */
+  .state-indicator{
+    display:inline-block; width:10px; height:10px; border-radius:50%;
+    margin-right:8px; vertical-align:middle;
+  }
+  .dot-blue{ background:#4a7bb5; }
+  .dot-yellow{ background:#d4b83a; }
+  .dot-orange{ background:#e08a2e; }
+  .dot-green{ background:#3a8f6e; }
+  .dot-purple{ background:#8a63b8; }
+  .dot-red{ background:#c0463f; }
+  .status-picker summary, .checklist-panel summary{ list-style:none; cursor:pointer; }
+  .status-picker summary::-webkit-details-marker,
+  .checklist-panel summary::-webkit-details-marker{ display:none; }
+  .status-pill{
+    display:inline-flex; align-items:center; gap:6px; padding:4px 9px;
+    border-radius:999px; font-size:0.78rem; font-weight:700; white-space:nowrap;
+  }
+  .status-pill.status-blue{ background:#e4eaf2; color:#2f5f8f; }
+  .status-pill.status-yellow{ background:#fff4cc; color:#725d00; }
+  .status-pill.status-orange{ background:#fae3cc; color:#a15f1c; }
+  .status-pill.status-green{ background:#d7e8e8; color:#2f6b6c; }
+  .status-pill.status-purple{ background:#eee4f7; color:#684794; }
+  .status-pill.status-red{ background:#f6d9d7; color:#9c3b36; }
+  .status-legend{
+    display:flex; flex-wrap:wrap; gap:8px 14px; padding:10px 24px;
+    border-bottom:1px solid var(--border); color:var(--muted); font-size:0.76rem;
+  }
+  .status-legend-item{ display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+  .status-legend-dot{ width:9px; height:9px; border-radius:50%; }
+  .status-legend .dot-blue{ background:#4a7bb5; }
+  .status-legend .dot-yellow{ background:#d4b83a; }
+  .status-legend .dot-orange{ background:#e08a2e; }
+  .status-legend .dot-green{ background:#3a8f6e; }
+  .status-legend .dot-purple{ background:#8a63b8; }
+  .status-legend .dot-red{ background:#c0463f; }
+  .status-options, .row-checklist{
+    display:flex; flex-direction:column; gap:5px; margin-top:8px;
+    padding:9px; border:1px solid var(--border); border-radius:8px;
+    background:rgba(255,255,255,0.88);
+  }
+  .status-option, .row-checklist label{
+    display:flex; align-items:flex-start; gap:7px; cursor:pointer;
+    font-size:0.76rem; line-height:1.35;
+  }
+  .status-option input, .row-checklist input[type="checkbox"]{
+    flex:0 0 auto; margin:2px 0 0; accent-color:var(--accent-dark);
+  }
+  .checklist-toggle{
+    display:inline-flex; align-items:center; padding:6px 10px;
+    border:1px solid var(--border); border-radius:6px;
+    background:var(--surface); color:var(--accent-dark);
+    font:600 0.78rem var(--font-main); white-space:nowrap;
+  }
+  .checklist-toggle:hover{ background:#f3efe8; }
+  tr.status-row-blue td{ background:#e4eaf2; }
+  tr.status-row-yellow td{ background:#fff4cc; }
+  tr.status-row-orange td{ background:#fae3cc; }
+  tr.status-row-green td{ background:#d7e8e8; }
+  tr.status-row-purple td{ background:#eee4f7; }
+  tr.status-row-red td{ background:#f6d9d7; }
+  tr.status-row-blue:hover td{ background:#dce5f1; }
+  tr.status-row-yellow:hover td{ background:#faedb6; }
+  tr.status-row-orange:hover td{ background:#f5d6b8; }
+  tr.status-row-green:hover td{ background:#c8dfdf; }
+  tr.status-row-purple:hover td{ background:#e3d6f1; }
+  tr.status-row-red:hover td{ background:#efc9c6; }
+
+  .compat-input{
+    width:70px; padding:6px 8px; border:1px solid var(--border);
+    border-radius:6px; background:#fff; font-size:0.85rem;
+    text-align:center;
+  }
+  .compat-badge{
+    display:inline-block; padding:3px 10px; border-radius:12px;
+    font-size:0.75rem; font-weight:600;
+  }
+  .compat-low{ background:#fbe4e2; color:#a65a56; }
+  .compat-med{ background:#f3eedc; color:#8a7a4d; }
+  .compat-high{ background:#d7e8e8; color:#3a6b6c; }
+
+  .link-badge{
+    display:inline-flex; align-items:center; gap:4px;
+    padding:4px 10px; border-radius:12px; font-size:0.75rem;
+    font-weight:600; background:var(--soft-blue); color:#4a6a7a;
+    text-decoration:none; transition:background 0.2s;
+  }
+  .link-badge:hover{ background:#d3dceb; }
+  .link-badge.empty{ background:#f2eee8; color:#a09a90; cursor:default; }
+
+  .actions-links{ white-space:nowrap; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .actions-links a{
+    color:var(--accent-dark); text-decoration:none;
+    font-size:0.85rem; font-weight:500; cursor:pointer;
+  }
+  .actions-links a:hover{ text-decoration:underline; }
+  .actions-links a.danger-link{ color:#a65a56; }
+
+  .empty-state{ text-align:center; padding:60px 20px; color:var(--muted); }
+  .empty-state p{ margin:0 0 16px; }
+
+  /* CSV */
+  .csv-card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:24px 30px;
+    margin-bottom:32px; box-shadow:var(--shadow);
+  }
+  .csv-card h2{ font-size:1.1rem; margin:0 0 16px; font-weight:600; }
+  .drop-zone{
+    border:2px dashed var(--border); border-radius:10px; padding:32px;
+    text-align:center; background:#fbf9f4; cursor:pointer;
+    transition:all 0.2s ease;
+  }
+  .drop-zone:hover, .drop-zone.drag-over{
+    border-color:var(--accent-dark); background:#f3efe8;
+  }
+  .drop-zone p{ margin:0 0 10px; font-weight:600; }
+  .drop-zone small{ color:var(--muted); }
+  input[type="file"]{ display:none; }
+  .csv-filename{ margin-top:12px; font-size:0.85rem; color:var(--muted); word-break:break-all; }
+
+  /* Analytics */
+  .analytics-card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:24px 30px; box-shadow:var(--shadow);
+  }
+  .analytics-card h2{ font-size:1.1rem; margin:0 0 20px; font-weight:600; }
+  .analytics-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:20px;
+  }
+  .analytics-item{
+    padding:16px; border-radius:8px; background:#fbf9f4;
+    border:1px solid var(--border);
+  }
+  .analytics-item h4{
+    font-size:0.8rem; text-transform:uppercase; letter-spacing:0.05em;
+    color:var(--muted); margin:0 0 8px; font-weight:600;
+  }
+  .analytics-item p{ font-size:1.4rem; font-weight:700; margin:0; }
+
+  /* Panel de resumen */
+  .summary-section-title{
+    font-size:0.8rem; text-transform:uppercase; letter-spacing:0.06em;
+    font-weight:700; color:var(--muted); margin:6px 0 4px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .summary-section-title .pill{
+    background:#f0ede6; color:#7a7468; font-size:0.7rem;
+    padding:2px 8px; border-radius:10px; font-weight:700;
+  }
+  .summary-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+  .summary-item{
+    display:flex; align-items:center; gap:12px;
+    padding:12px 14px; border-radius:10px; border-left:5px solid;
+    background:#fff; border-top:1px solid var(--border);
+    border-right:1px solid var(--border); border-bottom:1px solid var(--border);
+  }
+  .summary-item.si-nueva{ background:var(--st-nueva-bg); border-left-color:#4a7bb5; }
+  .summary-item.si-enviada{ background:var(--st-enviada-bg); border-left-color:#3a8f6e; }
+  .summary-item.si-entrevista{ background:var(--st-entrevista-bg); border-left-color:#d4b83a; }
+  .summary-item.si-espera{ background:var(--st-espera-bg); border-left-color:#e08a2e; }
+  .summary-item.si-rechazada{ background:var(--st-rechazada-bg); border-left-color:#c0463f; }
+  .summary-item.si-blue{ background:#e4eaf2; border-left-color:#4a7bb5; }
+  .summary-item.si-yellow{ background:#fff4cc; border-left-color:#d4b83a; }
+  .summary-item.si-orange{ background:#fae3cc; border-left-color:#e08a2e; }
+  .summary-item.si-green{ background:#d7e8e8; border-left-color:#3a8f6e; }
+  .summary-item.si-purple{ background:#eee4f7; border-left-color:#8a63b8; }
+  .summary-item.si-red{ background:#f6d9d7; border-left-color:#c0463f; }
+
+  .summary-item .si-main{ flex:1; min-width:0; }
+  .summary-item .si-empresa{ font-weight:700; font-size:0.92rem; }
+  .summary-item .si-puesto{ font-size:0.82rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .summary-item .si-meta{
+    display:flex; gap:10px; align-items:center; flex-shrink:0;
+    font-size:0.78rem; font-weight:600;
+  }
+  .summary-item .si-state{
+    padding:3px 10px; border-radius:12px; font-size:0.72rem; font-weight:700;
+  }
+  .si-state.si-nueva{ background:#4a7bb5; color:#fff; }
+  .si-state.si-enviada{ background:#3a8f6e; color:#fff; }
+  .si-state.si-entrevista{ background:#d4b83a; color:#4a3d0a; }
+  .si-state.si-espera{ background:#e08a2e; color:#fff; }
+  .si-state.si-rechazada{ background:#c0463f; color:#fff; }
+  .si-state.si-blue{ background:#4a7bb5; color:#fff; }
+  .si-state.si-yellow{ background:#d4b83a; color:#4a3d0a; }
+  .si-state.si-orange{ background:#e08a2e; color:#fff; }
+  .si-state.si-green{ background:#3a8f6e; color:#fff; }
+  .si-state.si-purple{ background:#8a63b8; color:#fff; }
+  .si-state.si-red{ background:#c0463f; color:#fff; }
+
+  .summary-empty{
+    text-align:center; padding:24px; color:var(--muted); font-size:0.9rem;
+  }
+
+  /* Responsive */
+  @media (max-width:768px){
+    .container{ padding:20px 16px 140px; }
+    .progress-card{ flex-direction:column; align-items:flex-start; gap:16px; }
+    .progress-ring-wrapper{ width:80px; height:80px; }
+    .table-header{ flex-direction:column; align-items:flex-start; }
+    th, td{ padding:10px 16px; font-size:0.8rem; }
+    .status-legend{ padding:10px 16px; }
+    .compat-input{ width:50px; }
+    .analytics-grid{ grid-template-columns:1fr; }
+    .form-row{ grid-template-columns:1fr; }
+    .modal-footer{ flex-direction:column; }
+    .modal-footer button{ width:100%; justify-content:center; }
+    .top-actions button{ flex:1; justify-content:center; }
+    .fab{ right:16px; bottom:16px; }
+    .fab-summary{ right:16px; bottom:88px; }
+    .fab-ranking{ right:16px; bottom:160px; }
+    .progress-panel{ left:8px; right:8px; top:8px; width:auto; max-height:38vh; }
+    .ranking-panel{ right:8px; left:8px; top:8px; width:auto; max-height:38vh; }
+    .status-options, .row-checklist{ max-width:100%; }
+  }
+  @media (min-width:1280px){
+    .container{ margin-left:320px; margin-right:24px; }
+  }
+
+  ::-webkit-scrollbar{ width:8px; height:8px; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+  ::-webkit-scrollbar-thumb{ background:#cbc9c3; border-radius:4px; }
+  ::-webkit-scrollbar-thumb:hover{ background:#b7b4ad; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+    .progress-ring .ring-progress{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Panel flotante de progreso vinculado al estado -->
+<div id="progressPanel" class="progress-panel">
+  <div class="progress-panel-header" id="progressPanelHeader">
+    <span>📋 Progreso por Estado</span>
+    <span class="chev" aria-hidden="true">▾</span>
+  </div>
+  <div class="progress-panel-body" id="progressPanelBody">
+    <div class="progress-panel-empty">Aún no hay postulaciones.</div>
+  </div>
+</div>
+
+<!-- Panel flotante de Ranking Temático -->
+<div id="rankingPanel" class="ranking-panel collapsed">
+  <div class="ranking-panel-header" id="rankingPanelHeader">
+    <span>📊 Ranking Temático</span>
+    <span class="chev" aria-hidden="true">▾</span>
+  </div>
+  <div class="ranking-panel-body" id="rankingPanelBody">
+    <div class="ranking-panel-empty">Aún no hay ofertas para analizar.</div>
+  </div>
+</div>
+
+<div class="container">
+  <header>
+    <h1>Seguimiento de Postulaciones</h1>
+    <p class="subtitle">Tu espacio tranquilo para organizar oportunidades laborales</p>
+  </header>
+
+  <!-- Barra de progreso -->
+  <div class="progress-card">
+    <p class="progress-title">Progreso del día</p>
+    <div class="progress-ring-wrapper">
+      <svg class="progress-ring" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="32" />
+        <circle id="ringProgress" class="ring-progress" cx="40" cy="40" r="32" />
+      </svg>
+      <div class="progress-text">
+        <span id="progressPercent" class="percent">0%</span>
+        <span>Completado</span>
+      </div>
+    </div>
+    <div class="progress-stats">
+      <div class="stat-item">
+        <span class="stat-label">Total ofertas</span>
+        <span id="statTotal" class="stat-value">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Enviadas</span>
+        <span id="statEnviada" class="stat-value">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Entrevistas</span>
+        <span id="statEntrevista" class="stat-value">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Compatibilidad ≥7</span>
+        <span id="statHigh" class="stat-value good">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Acciones principales -->
+  <div class="top-actions">
+    <button class="success" onclick="saveExplicit()">💾 Guardar</button>
+    <button class="secondary" onclick="exportExcel()">📥 Exportar a Excel</button>
+    <button class="secondary" onclick="openSummary()">📋 Resumen de ofertas</button>
+  </div>
+
+  <!-- Tabla principal -->
+  <div class="table-card">
+    <div class="table-header">
+      <h3>Ofertas activas</h3>
+      <span class="count-badge" id="tableCount">0 ofertas</span>
+    </div>
+    <div class="status-legend" aria-label="Colores de estado">
+      <span class="status-legend-item"><i class="status-legend-dot dot-blue"></i>Nueva</span>
+      <span class="status-legend-item"><i class="status-legend-dot dot-yellow"></i>Enviada</span>
+      <span class="status-legend-item"><i class="status-legend-dot dot-orange"></i>En espera</span>
+      <span class="status-legend-item"><i class="status-legend-dot dot-purple"></i>Entrevista</span>
+      <span class="status-legend-item"><i class="status-legend-dot dot-green"></i>Aceptado</span>
+      <span class="status-legend-item"><i class="status-legend-dot dot-red"></i>Rechazada</span>
+    </div>
+    <div class="table-wrapper">
+      <table id="tabla">
+        <thead>
+          <tr>
+            <th>Empresa</th>
+            <th>Puesto</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th>Compatibilidad</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div id="emptyState" class="empty-state" style="display:none;">
+      <p>Todavía no hay ofertas registradas.</p>
+      <p>Usa el botón <strong>＋</strong> en la esquina inferior derecha para añadir tu primera oportunidad.</p>
+    </div>
+  </div>
+
+  <!-- Importar ofertas -->
+  <div class="csv-card">
+    <h2>📊 Importar ofertas (CSV, HTML o JSON)</h2>
+    <p style="margin:0 0 14px; color:var(--muted); font-size:0.9rem;">
+      Arrastra o selecciona archivos CSV, HTML o JSON con tablas de ofertas. Se importarán empresa, puesto, enlace, fecha, compatibilidad y cualquier campo extra.
+    </p>
+    <label class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+      <p>Seleccionar archivos CSV, HTML o JSON</p>
+      <small>Puedes subir varios archivos a la vez</small>
+    </label>
+    <input type="file" id="fileInput" accept=".csv,.html,.htm,.json,text/csv,text/html,application/json" multiple onchange="handleFiles(this.files)">
+    <div id="csvFilenames" class="csv-filename" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Analytics -->
+  <div class="analytics-card">
+    <h2>📈 Tu historial</h2>
+    <div class="analytics-grid">
+      <div class="analytics-item"><h4>Esta semana</h4><p id="analyticsSemana">0</p></div>
+      <div class="analytics-item"><h4>Este mes</h4><p id="analyticsMes">0</p></div>
+      <div class="analytics-item"><h4>Total histórico</h4><p id="analyticsTotal">0</p></div>
+      <div class="analytics-item"><h4>Tasa de respuesta</h4><p id="analyticsTasa">0%</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- FABs -->
+<button class="fab" onclick="openModal()" title="Añadir nueva oferta" aria-label="Añadir nueva oferta">＋</button>
+<button class="fab-summary" onclick="openSummary()" title="Resumen de ofertas" aria-label="Resumen de ofertas">📋</button>
+<button class="fab-ranking" onclick="toggleRankingPanel()" title="Ranking Temático" aria-label="Ranking Temático">📊</button>
+
+<!-- Modal nueva oferta -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-header">
+      <h2 id="modalTitle">📝 Añadir nueva oferta</h2>
+      <button class="modal-close" onclick="closeModal()" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="inputEmpresa">Empresa</label>
+        <input type="text" id="inputEmpresa" placeholder="Nombre de la empresa" maxlength="80">
+      </div>
+      <div class="form-group">
+        <label for="inputPuesto">Puesto</label>
+        <input type="text" id="inputPuesto" placeholder="Cargo o puesto" maxlength="80">
+      </div>
+      <div class="form-group">
+        <label for="inputEnlace">Enlace de la oferta</label>
+        <input type="url" id="inputEnlace" placeholder="https://ejemplo.com/oferta" maxlength="500">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inputFecha">Fecha</label>
+          <input type="date" id="inputFecha">
+        </div>
+        <div class="form-group">
+          <label for="inputCompat">Compatibilidad (0-10)</label>
+          <input type="number" id="inputCompat" min="0" max="10" value="7">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Estado inicial</label>
+        <p class="status-initial">Nueva (azul). Marca las fases desde la fila de la postulación.</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="secondary" onclick="closeModal()">Cancelar</button>
+      <button class="primary" onclick="addRow()">💾 Guardar oferta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal resumen -->
+<div class="modal-overlay" id="summaryOverlay">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+    <div class="modal-header">
+      <h2 id="summaryTitle">📋 Resumen de ofertas</h2>
+      <button class="modal-close" onclick="closeSummary()" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body" id="summaryBody">
+      <!-- Se rellena dinámicamente -->
+    </div>
+    <div class="modal-footer">
+      <button class="secondary" onclick="closeSummary()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STATE_KEY = 'seguimiento_postulaciones_v1';
+  const STATUS_STEPS = [
+    { key:'enviada', label:'Enviada' },
+    { key:'espera', label:'En espera' },
+    { key:'entrevista', label:'Entrevista' },
+    { key:'aceptado', label:'Aceptado' },
+    { key:'rechazada', label:'Rechazada' }
+  ];
+  const CHECKLIST_TASKS = [
+    { key:'1', label:'Revisar enlace de postulación' },
+    { key:'2', label:'Revisar requisitos' },
+    { key:'3', label:'Crear proyecto' },
+    { key:'4', label:'Redactar carta' },
+    { key:'5', label:'Enviar postulación' }
+  ];
+
+  // Temas/keywords para el ranking temático
+  const TEMAS_KEYWORDS = {
+    'Frontend': ['frontend', 'front-end', 'react', 'vue', 'angular', 'javascript', 'typescript', 'html', 'css', 'web'],
+    'Backend': ['backend', 'back-end', 'node', 'python', 'java', 'go', 'php', 'api', 'microservicios', 'database', 'sql', 'nosql'],
+    'Fullstack': ['fullstack', 'full-stack', 'full stack'],
+    'DevOps': ['devops', 'dev-ops', 'docker', 'kubernetes', 'k8s', 'ci/cd', 'aws', 'azure', 'gcp', 'terraform', 'ansible', 'jenkins'],
+    'Data': ['data', 'datos', 'machine learning', 'ml', 'ai', 'big data', 'spark', 'hadoop', 'analytics', 'analista de datos', 'data scientist', 'data engineer'],
+    'QA/Testing': ['qa', 'testing', 'test', 'automatización', 'cypress', 'selenium', 'playwright', 'jest', 'quality'],
+    'Mobile': ['mobile', 'móvil', 'ios', 'android', 'flutter', 'react native', 'swift', 'kotlin'],
+    'Cloud': ['cloud', 'nube', 'aws', 'azure', 'gcp', 'google cloud'],
+    'Seguridad': ['seguridad', 'security', 'cybersecurity', 'pentesting', 'hacking', 'soc'],
+    'UI/UX': ['ui', 'ux', 'diseño', 'design', 'figma', 'user experience', 'user interface', 'product designer'],
+    'Soporte/IT': ['soporte', 'support', 'helpdesk', 'sysadmin', 'sistemas', 'it', 'infraestructura', 'redes'],
+    'Gestión/Proyectos': ['gestión', 'management', 'project manager', 'scrum', 'agile', 'product owner', 'product manager', 'lead', 'tech lead'],
+  };
+
+  function legacyStatusSteps(status){
+    const steps = { enviada:false, espera:false, entrevista:false, aceptado:false, rechazada:false };
+    if(status === 'Enviada') steps.enviada = true;
+    if(status === 'En espera') Object.assign(steps, { enviada:true, espera:true });
+    if(status === 'Entrevista') Object.assign(steps, { enviada:true, espera:true, entrevista:true });
+    if(status === 'Aceptado') Object.assign(steps, { enviada:true, espera:true, entrevista:true, aceptado:true });
+    if(status === 'Rechazada') Object.assign(steps, { enviada:true, espera:true, rechazada:true });
+    return steps;
+  }
+
+  function getStatusSteps(row){
+    if(!row.statusSteps || typeof row.statusSteps !== 'object' || Array.isArray(row.statusSteps)){
+      row.statusSteps = legacyStatusSteps(row.estado);
+    }
+    STATUS_STEPS.forEach(step => { row.statusSteps[step.key] = Boolean(row.statusSteps[step.key]); });
+    return row.statusSteps;
+  }
+
+  function getStatusInfo(row){
+    const steps = getStatusSteps(row);
+    let status;
+    if(steps.rechazada) status = { label:'Rechazada', color:'red', priority:1 };
+    else if(steps.aceptado) status = { label:'Aceptado', color:'green', priority:1 };
+    else if(steps.entrevista) status = { label:'Entrevista', color:'purple', priority:1 };
+    else if(steps.espera) status = { label:'En espera', color:'orange', priority:0 };
+    else if(steps.enviada) status = { label:'Enviada', color:'yellow', priority:1 };
+    else status = { label:'Nueva', color:'blue', priority:0 };
+    row.estado = status.label;
+    return status;
+  }
+
+  function getChecklist(row){
+    if(!row.checklist || typeof row.checklist !== 'object' || Array.isArray(row.checklist)){
+      row.checklist = {};
+    }
+    return row.checklist;
+  }
+
+  function normalizeWebUrl(value){
+    const raw = String(value || '').trim();
+    if(!raw) return '';
+    if(/^(?:[./\\]|[a-z]:[\\/])/i.test(raw)) return null;
+
+    let candidate = raw;
+    if(candidate.startsWith('//')) candidate = 'https:' + candidate;
+    else if(!/^[a-z][a-z\d+.-]*:\/\//i.test(candidate)) candidate = 'https://' + candidate;
+
+    try {
+      const url = new URL(candidate);
+      const hostname = url.hostname.toLowerCase();
+      if(!['http:', 'https:'].includes(url.protocol)) return null;
+      if(!hostname.includes('.') || hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local')) return null;
+      if(hostname.startsWith('[')) return null;
+      const labels = hostname.split('.');
+      if(labels.some(label => !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label))) return null;
+      if(['html','htm','php','aspx','pdf','txt'].includes(labels[labels.length - 1])) return null;
+      if(labels.length === 4 && labels.every(label => /^\d+$/.test(label) && Number(label) <= 255)){
+        const [first, second] = labels.map(Number);
+        if(first === 0 || first === 10 || first === 127 ||
+           (first === 169 && second === 254) ||
+           (first === 172 && second >= 16 && second <= 31) ||
+           (first === 192 && second === 168)) return null;
+      }
+      return url.href;
+    } catch {
+      return null;
+    }
+  }
+
+  function normalizeRow(row, index){
+    if(!row || typeof row !== 'object' || Array.isArray(row)) row = {};
+    const numericId = Number(row.id);
+    row.id = row.id != null && Number.isSafeInteger(numericId) ? numericId : Date.now() + index;
+    if(row.enlace){
+      const normalizedUrl = normalizeWebUrl(row.enlace);
+      if(normalizedUrl) row.enlace = normalizedUrl;
+    }
+    getStatusSteps(row);
+    getChecklist(row);
+    getStatusInfo(row);
+    return row;
+  }
+
+  // ==== Detección de duplicados ====
+  function esDuplicado(nuevaFila){
+    const normalizada = {
+      empresa: (nuevaFila.empresa || '').trim().toLowerCase(),
+      puesto: (nuevaFila.puesto || '').trim().toLowerCase(),
+      fecha: (nuevaFila.fecha || '').trim(),
+      enlace: (nuevaFila.enlace || '').trim().toLowerCase()
+    };
+    return rows.some(existente => {
+      const existenteNorm = {
+        empresa: (existente.empresa || '').trim().toLowerCase(),
+        puesto: (existente.puesto || '').trim().toLowerCase(),
+        fecha: (existente.fecha || '').trim(),
+        enlace: (existente.enlace || '').trim().toLowerCase()
+      };
+      return (
+        normalizada.empresa === existenteNorm.empresa &&
+        normalizada.puesto === existenteNorm.puesto &&
+        normalizada.fecha === existenteNorm.fecha &&
+        normalizada.enlace === existenteNorm.enlace
+      );
+    });
+  }
+
+  const storedRows = JSON.parse(localStorage.getItem(STATE_KEY));
+  let rows = (storedRows || [{
+    empresa: 'Econocom España',
+    puesto: 'Técnico/a Instalador/a Audiovisuales',
+    enlace: 'https://es.linkedin.com/jobs/view/instalador-a-audiovisuales-at-econocom-espa%C3%B1a-4455856754',
+    fecha: '2026-12-03',
+    compat: 8,
+    estado: 'Nueva'
+  }]).map(normalizeRow);
+
+  const tbody = document.getElementById('tbody');
+  const tableCount = document.getElementById('tableCount');
+  const emptyState = document.getElementById('emptyState');
+  const ringProgress = document.getElementById('ringProgress');
+  const progressPercent = document.getElementById('progressPercent');
+
+  const statTotal = document.getElementById('statTotal');
+  const statEnviada = document.getElementById('statEnviada');
+  const statEntrevista = document.getElementById('statEntrevista');
+  const statHigh = document.getElementById('statHigh');
+
+  const analyticsSemana = document.getElementById('analyticsSemana');
+  const analyticsMes = document.getElementById('analyticsMes');
+  const analyticsTotal = document.getElementById('analyticsTotal');
+  const analyticsTasa = document.getElementById('analyticsTasa');
+
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  const csvFilenames = document.getElementById('csvFilenames');
+
+  const modalOverlay = document.getElementById('modalOverlay');
+  const summaryOverlay = document.getElementById('summaryOverlay');
+  const summaryBody = document.getElementById('summaryBody');
+  const progressPanel = document.getElementById('progressPanel');
+  const progressPanelHeader = document.getElementById('progressPanelHeader');
+  const progressPanelBody = document.getElementById('progressPanelBody');
+  const rankingPanel = document.getElementById('rankingPanel');
+  const rankingPanelHeader = document.getElementById('rankingPanelHeader');
+  const rankingPanelBody = document.getElementById('rankingPanelBody');
+
+  if(window.matchMedia('(max-width: 1279px)').matches) {
+    progressPanel.classList.add('collapsed');
+    rankingPanel.classList.add('collapsed');
+  }
+  progressPanelHeader.addEventListener('click', ()=> progressPanel.classList.toggle('collapsed'));
+  rankingPanelHeader.addEventListener('click', ()=> rankingPanel.classList.toggle('collapsed'));
+
+  dropZone.addEventListener('dragover', (e)=>{ e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', ()=>{ dropZone.classList.remove('drag-over'); });
+  dropZone.addEventListener('drop', (e)=>{
+    e.preventDefault(); dropZone.classList.remove('drag-over'); handleFiles(e.dataTransfer.files);
+  });
+
+  modalOverlay.addEventListener('click', (e)=>{ if(e.target === modalOverlay) closeModal(); });
+  summaryOverlay.addEventListener('click', (e)=>{ if(e.target === summaryOverlay) closeSummary(); });
+
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape'){
+      if(modalOverlay.classList.contains('active')) closeModal();
+      if(summaryOverlay.classList.contains('active')) closeSummary();
+    }
+  });
+
+  /* ---------------- Modales ---------------- */
+  function openModal(){
+    const fechaInput = document.getElementById('inputFecha');
+    if(!fechaInput.value) fechaInput.value = new Date().toISOString().split('T')[0];
+    modalOverlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    setTimeout(()=> document.getElementById('inputEmpresa').focus(), 100);
+  }
+  function closeModal(){
+    modalOverlay.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  function openSummary(){ renderSummary(); summaryOverlay.classList.add('active'); document.body.style.overflow='hidden'; }
+  function closeSummary(){ summaryOverlay.classList.remove('active'); document.body.style.overflow=''; }
+  function toggleRankingPanel(){ rankingPanel.classList.toggle('collapsed'); renderRankingPanel(); }
+
+  /* ---------------- Datos ---------------- */
+  function save(){
+    const openChecklistIds = new Set(
+      Array.from(tbody.querySelectorAll('.checklist-panel[open]')).map(details => details.dataset.rowId)
+    );
+    const openStatusIds = new Set(
+      Array.from(tbody.querySelectorAll('.status-picker[open]')).map(details => details.dataset.rowId)
+    );
+    rows.forEach((row, index) => normalizeRow(row, index));
+    localStorage.setItem(STATE_KEY, JSON.stringify(rows));
+    render();
+    tbody.querySelectorAll('.checklist-panel, .status-picker').forEach(details => {
+      if((details.classList.contains('checklist-panel') && openChecklistIds.has(details.dataset.rowId)) ||
+         (details.classList.contains('status-picker') && openStatusIds.has(details.dataset.rowId))){
+        details.open = true;
+      }
+    });
+  }
+
+  // Botón explícito de guardar
+  function saveExplicit(){
+    localStorage.setItem(STATE_KEY, JSON.stringify(rows));
+    // Feedback visual breve
+    const btn = event.currentTarget;
+    const original = btn.textContent;
+    btn.textContent = '✅ Guardado';
+    btn.disabled = true;
+    setTimeout(()=>{ btn.textContent = original; btn.disabled = false; }, 1400);
+  }
+
+  function addRow(){
+    const empresa = document.getElementById('inputEmpresa').value.trim();
+    const puesto = document.getElementById('inputPuesto').value.trim();
+    const enlaceRaw = document.getElementById('inputEnlace').value.trim();
+    const enlace = normalizeWebUrl(enlaceRaw);
+    const fecha = document.getElementById('inputFecha').value || new Date().toISOString().split('T')[0];
+    const compat = parseInt(document.getElementById('inputCompat').value) || 7;
+    if(!empresa || !puesto){ alert('Por favor completa empresa y puesto.'); return; }
+    if(enlaceRaw && !enlace){
+      alert('Introduce un enlace web válido de la convocatoria (http o https), no una ruta local.');
+      document.getElementById('inputEnlace').focus();
+      return;
+    }
+
+    const nuevaFila = normalizeRow({
+      id: Date.now(), empresa, puesto, enlace, fecha, compat, estado:'Nueva',
+      statusSteps:{ enviada:false, espera:false, entrevista:false, aceptado:false, rechazada:false },
+      checklist:{},
+      createdAt: new Date().toISOString()
+    }, 0);
+
+    // Verificar duplicado
+    if(esDuplicado(nuevaFila)){
+      alert('Esta oferta ya existe (empresa, puesto, fecha y enlace coinciden al 100%).');
+      return;
+    }
+
+    rows.unshift(nuevaFila);
+
+    document.getElementById('inputEmpresa').value = '';
+    document.getElementById('inputPuesto').value = '';
+    document.getElementById('inputEnlace').value = '';
+    document.getElementById('inputFecha').value = '';
+    document.getElementById('inputCompat').value = '7';
+    save();
+    closeModal();
+  }
+
+  function updateRow(id, field, value){
+    const row = rows.find(r => String(r.id) === String(id));
+    if(row){ row[field] = value; save(); }
+  }
+
+  function toggleStatusStep(id, key, checked){
+    const row = rows.find(r => String(r.id) === String(id));
+    if(!row || !STATUS_STEPS.some(step => step.key === key)) return;
+    getStatusSteps(row)[key] = checked;
+    getStatusInfo(row);
+    save();
+  }
+
+  function toggleChecklistTask(id, key, checked){
+    const row = rows.find(r => String(r.id) === String(id));
+    if(!row || !CHECKLIST_TASKS.some(task => task.key === key)) return;
+    getChecklist(row)[key] = checked;
+    save();
+  }
+
+  function deleteRow(id){
+    if(!confirm('¿Eliminar esta oferta del seguimiento?')) return;
+    rows = rows.filter(r => String(r.id) !== String(id));
+    save();
+  }
+
+  /* ---------------- Extraer tema del puesto ---------------- */
+  function detectarTema(puesto){
+    const texto = (puesto || '').toLowerCase();
+    for(const [tema, keywords] of Object.entries(TEMAS_KEYWORDS)){
+      if(keywords.some(kw => texto.includes(kw.toLowerCase()))){
+        return tema;
+      }
+    }
+    return 'Otros';
+  }
+
+  /* ---------------- Render tabla ---------------- */
+  function render(){
+    tbody.innerHTML = '';
+
+    if(rows.length === 0){
+      emptyState.style.display = 'block';
+      document.getElementById('tabla').style.display = 'none';
+    } else {
+      emptyState.style.display = 'none';
+      document.getElementById('tabla').style.display = 'table';
+
+      rows.forEach((row) => {
+        const tr = document.createElement('tr');
+        const status = getStatusInfo(row);
+        const statusSteps = getStatusSteps(row);
+        const checklist = getChecklist(row);
+        const completedTasks = CHECKLIST_TASKS.filter(task => checklist[task.key]).length;
+        tr.className = `status-row-${status.color}`;
+        const compatClass = row.compat >= 7 ? 'compat-high' : (row.compat >= 4 ? 'compat-med' : 'compat-low');
+
+        const convocatoriaUrl = normalizeWebUrl(row.enlace);
+        const convocatoriaHtml = convocatoriaUrl
+          ? `<a href="${escapeHtml(convocatoriaUrl)}" target="_blank" rel="noopener noreferrer">Abrir convocatoria</a>`
+          : (row.enlace ? '<span class="link-badge empty">Enlace no válido</span>' : '');
+
+        tr.innerHTML = `
+          <td><span class="state-indicator dot-${status.color}"></span><strong>${escapeHtml(row.empresa)}</strong></td>
+          <td>${escapeHtml(row.puesto)}</td>
+          <td>${formatFecha(row.fecha)}</td>
+          <td>
+            <details class="status-picker" data-row-id="${row.id}">
+              <summary class="status-pill status-${status.color}">${status.label} ▾</summary>
+              <div class="status-options">
+                ${STATUS_STEPS.map(step => `
+                  <label class="status-option">
+                    <input type="checkbox" ${statusSteps[step.key]?'checked':''}
+                      onchange="toggleStatusStep(${row.id}, '${step.key}', this.checked)">
+                    <span>${step.label}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </details>
+          </td>
+          <td>
+            <input type="number" class="compat-input" min="0" max="10" value="${row.compat}" onchange="updateRow(${row.id}, 'compat', parseInt(this.value))">
+            <span class="compat-badge ${compatClass}">${row.compat}/10</span>
+          </td>
+          <td class="actions-links">
+            ${convocatoriaHtml}
+            <a class="danger-link" onclick="deleteRow(${row.id})">Eliminar</a>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    tableCount.textContent = rows.length + ' ofertas';
+
+    const total = rows.length;
+    const enviada = rows.filter(r => getStatusSteps(r).enviada).length;
+    const entrevista = rows.filter(r => getStatusSteps(r).entrevista).length;
+    const high = rows.filter(r => r.compat >= 7).length;
+
+    statTotal.textContent = total;
+    statEnviada.textContent = enviada;
+    statEntrevista.textContent = entrevista;
+    statHigh.textContent = high;
+
+    const pct = total === 0 ? 0 : Math.round((enviada / total) * 100);
+    const circumference = 2 * Math.PI * 32;
+    const offset = circumference - (pct / 100) * circumference;
+    ringProgress.style.strokeDashoffset = offset;
+    progressPercent.textContent = pct + '%';
+
+    const now = new Date();
+    const startOfWeek = new Date(now);
+    startOfWeek.setDate(now.getDate() - now.getDay());
+    startOfWeek.setHours(0,0,0,0);
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    const semana = rows.filter(r => new Date(r.createdAt || r.fecha) >= startOfWeek).length;
+    const mes = rows.filter(r => new Date(r.createdAt || r.fecha) >= startOfMonth).length;
+
+    analyticsSemana.textContent = semana;
+    analyticsMes.textContent = mes;
+    analyticsTotal.textContent = total;
+
+    const responded = enviada;
+    analyticsTasa.textContent = total === 0 ? '0%' : Math.round((responded / total) * 100) + '%';
+    renderProgressPanel();
+    renderRankingPanel();
+  }
+
+  function renderProgressPanel(){
+    if(rows.length === 0){
+      progressPanelBody.innerHTML = '<div class="progress-panel-empty">Aún no hay postulaciones.</div>';
+      return;
+    }
+    // Agrupar por estado
+    const estadosOrden = ['blue', 'yellow', 'orange', 'purple', 'green', 'red'];
+    const estadoLabels = {
+      'blue': 'Nueva', 'yellow': 'Enviada', 'orange': 'En espera',
+      'purple': 'Entrevista', 'green': 'Aceptado', 'red': 'Rechazada'
+    };
+
+    progressPanelBody.innerHTML = estadosOrden.map(color => {
+      const rowsEstado = rows.filter(r => getStatusInfo(r).color === color);
+      if(rowsEstado.length === 0) return '';
+
+      const totalTareas = rowsEstado.length * CHECKLIST_TASKS.length;
+      let completadas = 0;
+      rowsEstado.forEach(row => {
+        const checklist = getChecklist(row);
+        completadas += CHECKLIST_TASKS.filter(task => checklist[task.key]).length;
+      });
+      const percent = totalTareas === 0 ? 0 : Math.round((completadas / totalTareas) * 100);
+
+      return `
+        <div class="progress-item status-${color}">
+          <div class="pi-entity">${estadoLabels[color]} (${rowsEstado.length} ofertas)</div>
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${percent}%"></div></div>
+          <div class="pi-meta"><span>${completadas}/${totalTareas} tareas completadas</span><span class="pi-status">${percent}%</span></div>
+        </div>`;
+    }).join('');
+
+    // Detalle individual (opcional - se puede quitar si solo se quiere por estado)
+    // rows.forEach(row => { ... })
+  }
+
+  function renderRankingPanel(){
+    if(rows.length === 0){
+      rankingPanelBody.innerHTML = '<div class="ranking-panel-empty">Aún no hay ofertas para analizar.</div>';
+      return;
+    }
+
+    // Contar por tema
+    const temaStats = {};
+    rows.forEach(row => {
+      const tema = detectarTema(row.puesto);
+      if(!temaStats[tema]) temaStats[tema] = { encontrados: 0, postulados: 0 };
+      temaStats[tema].encontrados++;
+      if(getStatusSteps(row).enviada) temaStats[tema].postulados++;
+    });
+
+    // Ordenar por encontrados descendente
+    const sortedTemas = Object.entries(temaStats)
+      .sort((a, b) => b[1].encontrados - a[1].encontrados);
+
+    rankingPanelBody.innerHTML = sortedTemas.map(([tema, stats]) => {
+      const pendientes = stats.encontrados - stats.postulados;
+      const ratio = stats.encontrados === 0 ? 0 : Math.round((stats.postulados / stats.encontrados) * 100);
+      return `
+        <div class="ranking-item">
+          <div class="ri-theme">${tema}</div>
+          <div class="ri-stats">
+            <div class="ri-stat">
+              <span class="ri-stat-label">Encontrados</span>
+              <span class="ri-stat-value found">${stats.encontrados}</span>
+            </div>
+            <div class="ri-stat">
+              <span class="ri-stat-label">Postulados</span>
+              <span class="ri-stat-value applied">${stats.postulados}</span>
+            </div>
+            <div class="ri-stat">
+              <span class="ri-stat-label">Pendientes</span>
+              <span class="ri-stat-value pending">${pendientes}</span>
+            </div>
+          </div>
+          <div class="ri-progress-track"><div class="ri-progress-fill" style="width:${ratio}%"></div></div>
+          <div class="ri-ratio">Tasa de postulación: ${ratio}%</div>
+        </div>`;
+    }).join('');
+  }
+
+  /* ---------------- Resumen ordenado por urgencia ---------------- */
+  function renderSummary(){
+    if(rows.length === 0){
+      summaryBody.innerHTML = '<div class="summary-empty">Todavía no hay ofertas registradas.</div>';
+      return;
+    }
+
+    // Prioridad: pendientes primero; dentro de cada grupo, compatibilidad y antigüedad.
+    // Dentro de cada grupo: mayor compatibilidad primero, luego fecha más antigua primero (más urgente)
+    const sorted = [...rows].sort((a,b)=>{
+      const pa = getStatusInfo(a).priority;
+      const pb = getStatusInfo(b).priority;
+      if(pa !== pb) return pa - pb;
+      if(b.compat !== a.compat) return b.compat - a.compat;
+      const fa = new Date(a.createdAt || a.fecha).getTime() || 0;
+      const fb = new Date(b.createdAt || b.fecha).getTime() || 0;
+      return fa - fb;
+    });
+
+    const noEnviadas = sorted.filter(r => !getStatusSteps(r).enviada);
+    const yaEnviadas = sorted.filter(r => getStatusSteps(r).enviada);
+
+    let html = '';
+    html += `<div class="summary-section-title">⏳ Pendientes de enviar <span class="pill">${noEnviadas.length}</span></div>`;
+    html += renderSummaryGroup(noEnviadas, 'No hay ofertas pendientes de enviar.');
+    html += `<div class="summary-section-title" style="margin-top:16px;">✅ Ya enviadas / gestionadas <span class="pill">${yaEnviadas.length}</span></div>`;
+    html += renderSummaryGroup(yaEnviadas, 'No hay ofertas enviadas todavía.');
+
+    summaryBody.innerHTML = html;
+  }
+
+  function renderSummaryGroup(list, emptyMsg){
+    if(list.length === 0) return `<div class="summary-empty">${emptyMsg}</div>`;
+    return `<div class="summary-list">${list.map(r => {
+      const status = getStatusInfo(r);
+      const convocatoriaUrl = normalizeWebUrl(r.enlace);
+      const enlace = convocatoriaUrl
+        ? `<a class="link-badge" href="${escapeHtml(convocatoriaUrl)}" target="_blank" rel="noopener noreferrer">Abrir convocatoria</a>`
+        : '';
+      return `
+        <div class="summary-item si-${status.color}">
+          <div class="si-main">
+            <div class="si-empresa">${escapeHtml(r.empresa)}</div>
+            <div class="si-puesto">${escapeHtml(r.puesto)} · ${formatFecha(r.fecha)}</div>
+          </div>
+          <div class="si-meta">
+            ${enlace}
+            <span class="compat-badge ${r.compat>=7?'compat-high':(r.compat>=4?'compat-med':'compat-low')}">${r.compat}/10</span>
+            <span class="si-state si-${status.color}">${status.label}</span>
+          </div>
+        </div>`;
+    }).join('')}</div>`;
+  }
+
+  /* ---------------- Exportar a Excel ---------------- */
+  function exportExcel(){
+    if(rows.length === 0){ alert('No hay datos para exportar.'); return; }
+
+    const data = rows.map(r => ({
+      'Empresa': r.empresa || '',
+      'Puesto': r.puesto || '',
+      'Fecha': r.fecha || '',
+      'Estado': getStatusInfo(r).label,
+      'Enviada': getStatusSteps(r).enviada ? 'Sí' : 'No',
+      'En espera': getStatusSteps(r).espera ? 'Sí' : 'No',
+      'Entrevista': getStatusSteps(r).entrevista ? 'Sí' : 'No',
+      'Aceptado': getStatusSteps(r).aceptado ? 'Sí' : 'No',
+      'Rechazada': getStatusSteps(r).rechazada ? 'Sí' : 'No',
+      'Checklist completado': `${CHECKLIST_TASKS.filter(task => getChecklist(r)[task.key]).length}/5`,
+      'Compatibilidad': r.compat,
+      'Enlace': r.enlace || '',
+      'Creado': r.createdAt || ''
+    }));
+
+    const filename = 'seguimiento_postulaciones_' + new Date().toISOString().split('T')[0] + '.xlsx';
+
+    if(window.XLSX){
+      const ws = XLSX.utils.json_to_sheet(data);
+      // Anchos de columna razonables
+      ws['!cols'] = [
+        {wch:22},{wch:28},{wch:12},{wch:14},{wch:10},{wch:12},{wch:12},{wch:12},{wch:12},{wch:20},{wch:14},{wch:44},{wch:22}
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Postulaciones');
+      XLSX.writeFile(wb, filename);
+    } else {
+      // Fallback CSV si el CDN no cargó
+      const headers = Object.keys(data[0]);
+      const csv = [headers.join(',')].concat(
+        data.map(row => headers.map(h => `"${String(row[h]).replace(/"/g,'""')}"`).join(','))
+      ).join('\n');
+      const blob = new Blob(['﻿' + csv], {type:'text/csv;charset=utf-8;'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename.replace('.xlsx', '.csv');
+      a.click();
+      URL.revokeObjectURL(a.href);
+      alert('SheetJS no disponible; se exportó como CSV.');
+    }
+  }
+
+  /* ---------------- Utilidades ---------------- */
+  function formatFecha(iso){
+    if(!iso) return '-';
+    const d = new Date(iso + 'T00:00:00');
+    if(isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('es-ES', { day:'2-digit', month:'2-digit', year:'numeric' });
+  }
+  function escapeHtml(text){
+    const div = document.createElement('div');
+    div.textContent = text == null ? '' : text;
+    return div.innerHTML;
+  }
+
+  /* ---------------- CSV/HTML/JSON import ---------------- */
+  async function handleFiles(fileList){
+    const files = Array.from(fileList || []);
+    if(files.length === 0) return;
+    fileInput.value = '';
+    csvFilenames.textContent = 'Leyendo: ' + files.map(file => file.name).join(', ');
+
+    const importedRows = [];
+    const errors = [];
+    for(const file of files){
+      try{
+        const text = await readFileAsText(file);
+        const extension = file.name.toLowerCase().split('.').pop();
+        let parsed;
+        if(extension === 'html' || extension === 'htm') parsed = parseHTML(text);
+        else if(extension === 'csv') parsed = parseCSV(text);
+        else if(extension === 'json') parsed = parseJSON(text);
+        else throw new Error('Formato no admitido; selecciona un archivo CSV, HTML o JSON.');
+
+        if(parsed.length === 0) throw new Error('No se encontraron filas de ofertas con empresa o puesto.');
+        parsed.forEach(p => {
+          if(!p.empresa && !p.puesto && !p.titulo) return;
+          const hasStatusSteps = ['enviada','en espera','entrevista','aceptado','rechazada']
+            .some(key => Object.prototype.hasOwnProperty.call(p, key));
+
+          // Mapear campos del HTML de ofertas a campos internos
+          const puesto = p.puesto || p.titulo || '';
+          const fecha = p.fecha || p.fecha_publicacion || '';
+          const compat = p.compat || p.compatibilidad || '';
+          const estado = p.estado || 'Nueva';
+          const enlace = p.enlace || p.link || p.url || '';
+          const seccion = p.seccion || '';
+
+          importedRows.push(normalizeRow({
+            id: Date.now() + importedRows.length,
+            empresa: p.empresa || '',
+            puesto: puesto,
+            enlace: enlace,
+            fecha: fecha,
+            compat: parseCompatibility(compat),
+            estado: estado,
+            seccion: seccion,
+            ...(hasStatusSteps ? { statusSteps:{
+              enviada: parseBoolean(p.enviada),
+              espera: parseBoolean(p['en espera']),
+              entrevista: parseBoolean(p.entrevista),
+              aceptado: parseBoolean(p.aceptado),
+              rechazada: parseBoolean(p.rechazada)
+            }} : {}),
+            checklist:{},
+            createdAt: p.createdat || new Date().toISOString()
+          }, 0));
+        });
+      }catch(error){
+        const message = error instanceof Error ? error.message : String(error);
+        errors.push(file.name + ': ' + message);
+      }
+    }
+
+    // Filtrar duplicados en las filas importadas
+    const filasUnicas = [];
+    const filasDuplicadas = 0;
+    importedRows.forEach(fila => {
+      if(!esDuplicado(fila)){
+        filasUnicas.push(fila);
+      }
+    });
+
+    const imported = filasUnicas.length;
+    rows = filasUnicas.concat(rows);
+    if(imported > 0) save();
+    csvFilenames.textContent = errors.length
+      ? 'Importadas ' + imported + ' oferta(s). Errores: ' + errors.join(' | ')
+      : 'Importadas ' + imported + ' oferta(s) de ' + files.length + ' archivo(s).';
+  }
+
+  function readFileAsText(file){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(reader.error || new Error('No se pudo leer el archivo.'));
+      reader.onabort = () => reject(new Error('Se canceló la lectura del archivo.'));
+      reader.readAsText(file);
+    });
+  }
+
+  function parseBoolean(value){
+    return ['si', 'sí', 'true', '1', 'x'].includes(String(value || '').trim().toLowerCase());
+  }
+
+  function parseCompatibility(value){
+    const match = String(value == null ? '' : value).match(/-?\d+(?:[.,]\d+)?/);
+    if(!match) return 7;
+    const score = Number(match[0].replace(',', '.'));
+    return Number.isFinite(score) && score >= 0 && score <= 10 ? score : 7;
+  }
+
+  function normalizeImportHeader(value){
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLocaleLowerCase('es-ES')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+      .replace(/\s+/g, ' ');
+  }
+
+  function mapImportHeader(value){
+    const header = normalizeImportHeader(value);
+    // Headers del HTML de ofertas (español)
+    if(['empresa','company'].includes(header)) return 'empresa';
+    if(['titulo','title','puesto','position','job title','cargo'].includes(header)) return 'puesto';
+    if(['enlace','enlace de la oferta','link','url','offer link','offer url'].includes(header)) return 'enlace';
+    if(['fecha publicacion','fecha de publicacion','fecha de creacion','fecha','date','created date','fecha_publicacion'].includes(header)) return 'fecha';
+    if(['compatibilidad','compatibilidad 0-10','compat','score','compatibilidad (0-10)'].includes(header)) return 'compat';
+    if(['estado','status'].includes(header)) return 'estado';
+    if(['createdat','created at'].includes(header)) return 'createdat';
+    if(['seccion','section'].includes(header)) return 'seccion';
+    if(['ubicacion','location','ubicacion pais'].includes(header)) return 'ubicacion';
+    if(['modalidad','modality'].includes(header)) return 'modalidad';
+    if(['fecha limite','fecha_limite','deadline'].includes(header)) return 'fecha_limite';
+    return header;
+  }
+
+  function recordsToObjects(records){
+    if(records.length === 0) return [];
+    const headers = records[0].map(mapImportHeader);
+    return records.slice(1).map(values => {
+      const obj = {};
+      headers.forEach((header, index) => {
+        if(header) obj[header] = String(values[index] == null ? '' : values[index]).trim();
+      });
+      return obj;
+    }).filter(obj => obj.empresa || obj.puesto);
+  }
+
+  function parseCSV(text){
+    const source = String(text || '').replace(/^﻿/, '');
+    const records = [];
+    let record = [];
+    let field = '';
+    let quoted = false;
+
+    for(let i = 0; i < source.length; i++){
+      const char = source[i];
+      if(quoted){
+        if(char === '"' && source[i + 1] === '"'){
+          field += '"';
+          i++;
+        }else if(char === '"'){
+          quoted = false;
+        }else{
+          field += char;
+        }
+      }else if(char === '"' && field.length === 0){
+        quoted = true;
+      }else if(char === ','){
+        record.push(field);
+        field = '';
+      }else if(char === '\n' || char === '\r'){
+        record.push(field);
+        field = '';
+        if(record.some(value => String(value).trim())) records.push(record);
+        record = [];
+        if(char === '\r' && source[i + 1] === '\n') i++;
+      }else{
+        field += char;
+      }
+    }
+    record.push(field);
+    if(record.some(value => String(value).trim())) records.push(record);
+    return recordsToObjects(records);
+  }
+
+  function parseJSON(text){
+    try {
+      const data = JSON.parse(text);
+      if(Array.isArray(data)){
+        return data.map(item => {
+          const obj = {};
+          Object.keys(item).forEach(key => {
+            obj[mapImportHeader(key)] = item[key];
+          });
+          return obj;
+        }).filter(obj => obj.empresa || obj.puesto);
+      } else if(data && typeof data === 'object'){
+        // Objeto único
+        const obj = {};
+        Object.keys(data).forEach(key => {
+          obj[mapImportHeader(key)] = data[key];
+        });
+        return [obj].filter(o => o.empresa || o.puesto);
+      }
+      return [];
+    } catch(e) {
+      throw new Error('Error parseando JSON: ' + e.message);
+    }
+  }
+
+  function parseHTML(text){
+    const documentHtml = new DOMParser().parseFromString(String(text || ''), 'text/html');
+    const offers = [];
+    documentHtml.querySelectorAll('table').forEach(table => {
+      const tableRows = Array.from(table.querySelectorAll('tr'));
+      const headerRow = tableRows.find(row => row.querySelectorAll('th').length > 0);
+      if(!headerRow) return;
+
+      // Obtener headers originales para mapear
+      const originalHeaders = Array.from(headerRow.querySelectorAll('th')).map(cell => cell.textContent.trim());
+      const headers = originalHeaders.map(h => mapImportHeader(h));
+
+      // Verificar que tenemos los campos mínimos
+      const hasEmpresa = headers.includes('empresa');
+      const hasPuesto = headers.includes('puesto') || headers.includes('titulo');
+      if(!hasEmpresa || !hasPuesto) return;
+
+      tableRows.forEach(row => {
+        if(row === headerRow || row.querySelectorAll('th').length > 0) return;
+        const cells = Array.from(row.querySelectorAll('td'));
+        if(cells.length === 0) return;
+        const offer = {};
+        headers.forEach((header, index) => {
+          const cell = cells[index];
+          if(!header || !cell) return;
+
+          // Extraer texto limpio
+          let text = cell.textContent.trim();
+          offer[header] = text;
+
+          // Si es el campo enlace, buscar el href real
+          if(header === 'enlace'){
+            const link = cell.querySelector('a[href]');
+            if(link) offer.enlace = link.getAttribute('href');
+            // Si no hay href, usar el texto (puede ser la URL)
+            else if(text) offer.enlace = text;
+          }
+
+          // Para compatibilidad, extraer solo el número si viene como "9/10"
+          if(header === 'compat'){
+            const match = text.match(/(\d+(?:[.,]\d+)?)/);
+            if(match) offer.compat = match[0].replace(',', '.');
+          }
+        });
+
+        // Normalizar campos: si vino "titulo" en lugar de "puesto"
+        if(offer.titulo && !offer.puesto) offer.puesto = offer.titulo;
+
+        if(offer.empresa || offer.puesto) offers.push(offer);
+      });
+    });
+    return offers;
+  }
+
+  // Inicializar
+  render();
+  localStorage.setItem(STATE_KEY, JSON.stringify(rows));
+</script>
+</body>
+</html>

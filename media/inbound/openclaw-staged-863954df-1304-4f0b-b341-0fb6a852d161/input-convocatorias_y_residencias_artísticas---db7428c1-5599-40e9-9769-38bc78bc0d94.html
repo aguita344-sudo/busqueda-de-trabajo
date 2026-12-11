@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Convocatorias y Residencias Artísticas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root{
+    --bg:#f7f5f0;
+    --surface:#ffffff;
+    --ink:#2d2d2d;
+    --muted:#6b6b6b;
+    --accent:#7a9e9f;
+    --accent-dark:#5c8081;
+    --soft-green:#d7e8e8;
+    --line:#dcd6ce;
+    --border:#e8e3db;
+    --radius:12px;
+    --shadow:0 4px 14px rgba(0,0,0,0.06);
+    --font-main: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    font-family: var(--font-main);
+    color: var(--ink);
+    background: var(--bg);
+    margin:0;
+    padding:0;
+    line-height:1.55;
+  }
+
+  /* Contenedor general: ancho completo con márgenes laterales.
+     En PC grande se reserva espacio a la izquierda para el panel flotante. */
+  .container{
+    width:100%;
+    max-width:1600px;
+    margin:0 auto;
+    padding:32px 24px 120px;
+  }
+
+  @media (min-width: 1280px){
+    .container{ padding-left: 320px; }
+  }
+
+  @media (max-width: 768px){
+    .container{ padding:16px 12px 140px; }
+  }
+
+  header{
+    text-align:center;
+    margin-bottom:32px;
+    padding:20px 0;
+  }
+
+  h1{
+    font-size:2rem;
+    font-weight:600;
+    margin:0 0 10px;
+    color:var(--ink);
+    letter-spacing:-0.02em;
+  }
+
+  .subtitle{
+    color:var(--muted);
+    font-size:1rem;
+    margin:0;
+  }
+
+  /* ============================================================
+     BOTONES FLOTANTES (guardar + añadir) abajo a la derecha
+     ============================================================ */
+  .floating-actions{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    z-index:1000;
+  }
+
+  .floating-add-btn{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    border-radius:50%;
+    width:56px;
+    height:56px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.2rem;
+    cursor:pointer;
+    box-shadow:var(--shadow);
+    transition:background 0.2s;
+  }
+
+  .floating-add-btn:hover{ background:var(--accent-dark); }
+
+  .floating-save-panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:8px 10px;
+  }
+
+  .floating-save-panel button{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    padding:10px 14px;
+    font-size:0.85rem;
+    font-weight:600;
+    cursor:pointer;
+    font-family:inherit;
+    white-space:nowrap;
+    transition:background 0.2s;
+  }
+
+  .floating-save-panel button:hover{ background:var(--accent-dark); }
+
+  /* Chronometer global */
+  .chronometer-section{
+    text-align:center;
+    margin-bottom:28px;
+    padding:14px 20px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    font-size:1.1rem;
+    font-weight:600;
+    color:var(--accent-dark);
+    letter-spacing:0.04em;
+  }
+
+  /* ============================================================
+     PANEL FLOTANTE DE PROGRESO (arriba a la izquierda)
+     ============================================================ */
+  .progress-panel{
+    position:fixed;
+    left:16px;
+    top:16px;
+    width:280px;
+    max-height:80vh;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    z-index:1100;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    font-size:0.85rem;
+  }
+
+  .progress-panel-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 14px;
+    background:var(--accent);
+    color:#fff;
+    cursor:pointer;
+    user-select:none;
+    font-weight:600;
+    font-size:0.85rem;
+  }
+
+  .progress-panel-header .chev{ transition:transform 0.2s; }
+  .progress-panel.collapsed .progress-panel-header .chev{ transform:rotate(-90deg); }
+
+  .progress-panel-body{
+    overflow-y:auto;
+    padding:8px 12px 12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .progress-panel.collapsed .progress-panel-body{ display:none; }
+
+  .progress-item{
+    border:1px solid var(--border);
+    border-left:5px solid #b9b9b9;
+    border-radius:8px;
+    padding:8px 10px;
+    background:#fbf9f4;
+  }
+
+  .progress-item.row-green{ border-left-color:#5fae72; background:#e9f5ea; }
+  .progress-item.row-yellow{ border-left-color:#e0b93a; background:#fdf6d8; }
+  .progress-item.row-red{ border-left-color:#c85a56; background:#fbe3e2; }
+
+  .progress-item .pi-entity{
+    font-weight:700;
+    font-size:0.85rem;
+    color:var(--ink);
+    margin-bottom:2px;
+    word-break:break-word;
+  }
+
+  .progress-item .pi-theme{
+    font-size:0.78rem;
+    color:var(--muted);
+    margin-bottom:6px;
+    word-break:break-word;
+  }
+
+  .progress-bar-track{
+    width:100%;
+    height:8px;
+    background:#ecebe8;
+    border-radius:999px;
+    overflow:hidden;
+    margin-bottom:4px;
+  }
+
+  .progress-bar-fill{
+    height:100%;
+    width:0%;
+    border-radius:999px;
+    transition:width 0.4s ease, background 0.3s ease;
+    background:var(--accent);
+  }
+
+  .progress-bar-fill.pendiente{ background:#b9b9b9; }
+  .progress-bar-fill.proceso{ background:#f0c14b; }
+  .progress-bar-fill.enviado{ background:#5fae72; }
+
+  .progress-item .pi-meta{
+    display:flex;
+    justify-content:space-between;
+    font-size:0.74rem;
+    color:var(--muted);
+  }
+
+  .progress-item .pi-status{ font-weight:700; }
+  .progress-item .pi-status.proceso{ color:#8a6d00; }
+  .progress-item .pi-status.enviado{ color:#1e6b34; }
+  .progress-item .pi-status.pendiente{ color:#5a5a5a; }
+
+  .progress-panel-empty{
+    padding:14px;
+    text-align:center;
+    color:var(--muted);
+    font-size:0.8rem;
+  }
+
+  /* En móvil el panel flotante se coloca arriba y ocupa todo el ancho */
+  @media (max-width: 768px){
+    .progress-panel{
+      left:8px;
+      right:8px;
+      top:8px;
+      width:auto;
+      max-height:38vh;
+    }
+  }
+
+  /* ============================================================
+     VENTANA FLOTANTE - ALERTAS AMARILLO/ROJO
+     ============================================================ */
+  .alert-panel{
+    position:fixed;
+    right:16px;
+    top:16px;
+    width:360px;
+    max-height:80vh;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    z-index:1100;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    font-size:0.85rem;
+  }
+
+  .alert-panel-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 14px;
+    background:linear-gradient(90deg, #e0b93a, #c85a56);
+    color:#fff;
+    cursor:pointer;
+    user-select:none;
+    font-weight:600;
+    font-size:0.85rem;
+  }
+
+  .alert-panel-header .chev{ transition:transform 0.2s; }
+  .alert-panel.collapsed .alert-panel-header .chev{ transform:rotate(-90deg); }
+
+  .alert-panel-body{
+    overflow-y:auto;
+    padding:8px 12px 12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .alert-panel.collapsed .alert-panel-body{ display:none; }
+
+  .alert-item{
+    border:1px solid var(--border);
+    border-left:5px solid #e0b93a;
+    border-radius:8px;
+    padding:10px 12px;
+    background:#fdf6d8;
+    transition:all 0.2s ease;
+  }
+
+  .alert-item.red{
+    border-left-color:#c85a56;
+    background:#fbe3e2;
+  }
+
+  .alert-item .ai-entity{
+    font-weight:700;
+    font-size:0.85rem;
+    color:var(--ink);
+    margin-bottom:2px;
+    word-break:break-word;
+  }
+
+  .alert-item .ai-theme{
+    font-size:0.78rem;
+    color:var(--muted);
+    margin-bottom:6px;
+    word-break:break-word;
+  }
+
+  .alert-item .ai-meta{
+    display:flex;
+    justify-content:space-between;
+    font-size:0.74rem;
+    color:var(--muted);
+  }
+
+  .alert-item .ai-status{
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:999px;
+    font-size:0.7rem;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+  }
+
+  .alert-item .ai-status.yellow{
+    background:#fdf3d1;
+    color:#8a6d00;
+  }
+
+  .alert-item .ai-status.red{
+    background:#fcdede;
+    color:#c85a56;
+  }
+
+  .alert-item .ai-days{
+    font-weight:600;
+    color:var(--ink);
+  }
+
+  .alert-item .ai-days.urgent{ color:#c85a56; }
+
+  .alert-panel-empty{
+    padding:14px;
+    text-align:center;
+    color:var(--muted);
+    font-size:0.8rem;
+  }
+
+  .alert-panel-tabs{
+    display:flex;
+    gap:4px;
+    padding:8px 12px 0;
+    border-bottom:1px solid var(--border);
+    margin-bottom:8px;
+  }
+
+  .alert-tab{
+    flex:1;
+    padding:6px 8px;
+    background:transparent;
+    border:none;
+    border-radius:6px 6px 0 0;
+    font-size:0.75rem;
+    font-weight:600;
+    color:var(--muted);
+    cursor:pointer;
+    font-family:inherit;
+    transition:all 0.2s;
+  }
+
+  .alert-tab.active{
+    background:var(--bg);
+    color:var(--ink);
+  }
+
+  .alert-tab:hover:not(.active){ background:#f3efe8; }
+
+  .alert-tab-content{ display:none; }
+  .alert-tab-content.active{ display:block; }
+
+  /* En móvil el panel flotante se coloca arriba y ocupa todo el ancho */
+  @media (max-width: 768px){
+    .alert-panel{
+      left:8px;
+      right:8px;
+      top:8px;
+      width:auto;
+      max-height:38vh;
+    }
+  }
+
+  /* Modal */
+  .modal{
+    display:none;
+    position:fixed;
+    top:0; left:0; right:0; bottom:0;
+    background:rgba(0,0,0,0.5);
+    align-items:center;
+    justify-content:center;
+    z-index:1200;
+    padding:16px;
+  }
+
+  .modal-content{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:24px 30px;
+    width:100%;
+    max-width:500px;
+    max-height:92vh;
+    overflow-y:auto;
+    box-shadow:var(--shadow);
+    position:relative;
+  }
+
+  .modal-close{
+    position:absolute;
+    top:8px; right:12px;
+    font-size:1.2rem;
+    cursor:pointer;
+    color:var(--muted);
+  }
+
+  .form-section label{
+    display:block;
+    margin-top:12px;
+    font-size:0.95rem;
+    color:var(--muted);
+  }
+
+  .form-section input,
+  .form-section button{
+    width:100%;
+    padding:10px;
+    margin-top:6px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    font-size:0.95rem;
+    font-family:inherit;
+    box-sizing:border-box;
+  }
+
+  .form-section button{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    cursor:pointer;
+    margin-top:16px;
+    font-weight:600;
+    transition:background 0.2s;
+  }
+
+  .form-section button:hover{ background:var(--accent-dark); }
+
+  /* ============================================================
+     PANEL DE CHECKLIST / RESUMEN ESTADÍSTICO
+     ============================================================ */
+  .checklist-section{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:24px 30px;
+    margin-bottom:28px;
+    box-shadow:var(--shadow);
+  }
+
+  .checklist-section h2{
+    margin:0 0 18px;
+    color:var(--ink);
+    font-size:1.2rem;
+  }
+
+  .kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+    gap:14px;
+    margin-bottom:24px;
+  }
+
+  .kpi-card{
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px;
+    background:#fbf9f4;
+  }
+
+  .kpi-card .kpi-label{
+    font-size:0.78rem;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--muted);
+    font-weight:600;
+    margin-bottom:6px;
+  }
+
+  .kpi-card .kpi-value{
+    font-size:2.2rem;
+    font-weight:700;
+    line-height:1;
+    color:var(--ink);
+  }
+
+  .kpi-card .kpi-sub{
+    font-size:0.78rem;
+    color:var(--muted);
+    margin-top:6px;
+  }
+
+  .kpi-card.kpi-total{ border-left:5px solid var(--accent); }
+  .kpi-card.kpi-enviado{ border-left:5px solid #5fae72; }
+  .kpi-card.kpi-proceso{ border-left:5px solid #e0b93a; }
+  .kpi-card.kpi-pendiente{ border-left:5px solid #b9b9b9; }
+  .kpi-card.kpi-vencida{ border-left:5px solid #c85a56; }
+
+  .resumen-progreso{
+    display:grid;
+    grid-template-columns:180px 1fr;
+    gap:24px;
+    align-items:center;
+    border-top:1px solid var(--line);
+    padding-top:22px;
+  }
+
+  @media (max-width: 600px){
+    .resumen-progreso{ grid-template-columns:1fr; justify-items:center; }
+  }
+
+  .donut-wrapper{
+    position:relative;
+    width:160px;
+    height:160px;
+  }
+
+  .donut-wrapper svg{ transform:rotate(-90deg); }
+
+  .donut-center{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+  }
+
+  .donut-center .dc-value{
+    font-size:1.8rem;
+    font-weight:700;
+    color:var(--ink);
+    line-height:1;
+  }
+
+  .donut-center .dc-label{
+    font-size:0.72rem;
+    color:var(--muted);
+    margin-top:4px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+  }
+
+  .barras{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    width:100%;
+  }
+
+  .barra-row .barra-head{
+    display:flex;
+    justify-content:space-between;
+    font-size:0.85rem;
+    margin-bottom:4px;
+    color:var(--ink);
+  }
+
+  .barra-row .barra-head strong{ font-weight:700; }
+
+  .barra-track{
+    width:100%;
+    height:12px;
+    background:#ecebe8;
+    border-radius:999px;
+    overflow:hidden;
+  }
+
+  .barra-fill{
+    height:100%;
+    width:0%;
+    border-radius:999px;
+    transition:width 0.5s ease;
+  }
+
+  .barra-fill.enviado{ background:#5fae72; }
+  .barra-fill.proceso{ background:#e0b93a; }
+  .barra-fill.pendiente{ background:#b9b9b9; }
+  .barra-fill.vencida{ background:#c85a56; }
+
+  .resumen-nota{
+    margin-top:18px;
+    font-size:0.85rem;
+    color:var(--muted);
+    text-align:center;
+  }
+
+  /* Load HTML / CSV */
+  .load-section{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:24px 30px;
+    margin-bottom:28px;
+    box-shadow:var(--shadow);
+  }
+
+  .load-section h2{
+    margin:0 0 12px;
+    color:var(--ink);
+    font-size:1.2rem;
+  }
+
+  #loadHtml{ display:none; }
+
+  .drop-zone{
+    border:2px dashed var(--border);
+    border-radius:10px;
+    padding:32px;
+    text-align:center;
+    background:#fbf9f4;
+    cursor:pointer;
+    transition:all 0.2s ease;
+    margin-bottom:12px;
+  }
+
+  .drop-zone:hover,
+  .drop-zone.drag-over{
+    border-color:var(--accent-dark);
+    background:#f3efe8;
+  }
+
+  .drop-zone p{ margin:0 0 10px; color:var(--ink); font-weight:600; }
+  .drop-zone small{ color:var(--muted); }
+
+  .csv-filename{
+    font-size:0.85rem;
+    color:var(--muted);
+    word-break:break-all;
+  }
+
+  /* ============================================================
+     TABLA A ANCHO COMPLETO DE LA PANTALLA
+     ============================================================ */
+  .table-section{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow:var(--shadow);
+    margin-bottom:28px;
+    width:100%;
+  }
+
+  .table-section h2{
+    margin:0 0 16px;
+    color:var(--ink);
+    font-size:1.2rem;
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:0.88rem;
+    table-layout:fixed;
+  }
+
+  th{
+    background:#f9f7f2;
+    color:var(--muted);
+    font-weight:600;
+    text-align:left;
+    padding:12px 10px;
+    font-size:0.75rem;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    border-bottom:1px solid var(--border);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  td{
+    padding:12px 10px;
+    border-bottom:1px solid var(--border);
+    vertical-align:middle;
+    word-break:break-word;
+    overflow-wrap:anywhere;
+  }
+
+  /* Anchos de columna optimizados para ancho completo */
+  th:nth-child(1),  td:nth-child(1)  { width:14%; } /* Entidad */
+  th:nth-child(2),  td:nth-child(2)  { width:7%; }  /* Monto */
+  th:nth-child(3),  td:nth-child(3)  { width:8%; }  /* Duración */
+  th:nth-child(4),  td:nth-child(4)  { width:11%; } /* Tema */
+  th:nth-child(5),  td:nth-child(5)  { width:8%; }  /* Lugar */
+  th:nth-child(6),  td:nth-child(6)  { width:8%; }  /* Enlace */
+  th:nth-child(7),  td:nth-child(7)  { width:8%; }  /* Cierre */
+  th:nth-child(8),  td:nth-child(8)  { width:8%; }  /* Estado */
+  th:nth-child(9),  td:nth-child(9)  { width:8%; }  /* Tiempo restante */
+  th:nth-child(10), td:nth-child(10) { width:7%; }  /* Acciones (iconos) */
+  th:nth-child(11), td:nth-child(11) { width:8%; }  /* Checklist */
+
+  tr.row-green td{ background:#e9f5ea; }
+  tr.row-yellow td{ background:#fdf6d8; }
+  tr.row-red td{ background:#fbe3e2; }
+  tr.row-green:hover td{ background:#ddefde; }
+  tr.row-yellow:hover td{ background:#faf0c4; }
+  tr.row-red:hover td{ background:#f8d5d3; }
+
+  .status-badge{
+    display:inline-block;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:0.75rem;
+    font-weight:700;
+    letter-spacing:0.02em;
+    white-space:nowrap;
+  }
+  .status-pendiente{ background:#ecebe8; color:#5a5a5a; }
+  .status-proceso{ background:#fdf3d1; color:#8a6d00; }
+  .status-enviado{ background:#dcefe0; color:#1e6b34; }
+
+  .actions-links{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .actions-links a{
+    color:var(--accent-dark);
+    text-decoration:none;
+    font-size:0;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:32px;
+    height:32px;
+    border-radius:6px;
+    transition:background 0.2s, color 0.2s;
+    line-height:1;
+  }
+
+  .actions-links a:hover{
+    background:#f3efe8;
+    color:var(--accent);
+    text-decoration:none;
+  }
+
+  .actions-links a.delete-row{ color:#a65a56; }
+  .actions-links a.delete-row:hover{ background:#fbe3e2; color:#c85a56; }
+
+  .actions-links a svg{
+    width:18px;
+    height:18px;
+    display:block;
+  }
+
+  .actions-links a::before{
+    font-size:1rem;
+    line-height:1;
+  }
+
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--muted);
+  }
+  .empty-state p{ margin:0 0 16px; }
+
+  .row-timer{
+    font-size:0.82rem;
+    color:var(--muted);
+    text-align:right;
+    white-space:nowrap;
+  }
+
+  .row-checklist{
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:10px;
+    margin-top:8px;
+    background:#fbf9f4;
+  }
+
+  .row-checklist label{
+    display:block;
+    font-size:0.82rem;
+    margin-bottom:4px;
+    cursor:pointer;
+  }
+
+  .row-checklist input[type="checkbox"]{
+    width:15px;
+    height:15px;
+    margin-right:6px;
+  }
+
+  .checklist-toggle{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:6px 10px;
+    font-size:0.78rem;
+    cursor:pointer;
+    font-family:inherit;
+    color:var(--accent-dark);
+    font-weight:600;
+    white-space:nowrap;
+    display:block;
+    margin:0 auto;
+  }
+
+  .checklist-toggle:hover{ background:#f3efe8; }
+
+  /* ============================================================
+     RESPONSIVE — En móvil la tabla se convierte en tarjetas
+     ============================================================ */
+  @media (max-width: 900px){
+    table, thead, tbody, th, td, tr{
+      display:block;
+      width:100%;
+    }
+
+    thead{ display:none; }
+
+    .table-section{
+      padding:14px;
+      background:transparent;
+      border:none;
+      box-shadow:none;
+    }
+
+    .table-section h2{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:14px 18px;
+      margin-bottom:14px;
+      box-shadow:var(--shadow);
+    }
+
+    #convBody{ display:block; }
+
+    tr{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      margin-bottom:14px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    /* Mantener colores de alerta en las tarjetas móviles */
+    tr.row-green{ background:#e9f5ea; }
+    tr.row-yellow{ background:#fdf6d8; }
+    tr.row-red{ background:#fbe3e2; }
+
+    td{
+      display:grid;
+      grid-template-columns:110px 1fr;
+      gap:10px;
+      padding:10px 14px;
+      border-bottom:1px solid var(--border);
+      font-size:0.85rem;
+      word-break:break-word;
+      background:transparent;
+    }
+
+    td:last-child{ border-bottom:none; }
+
+    td::before{
+      content:attr(data-label);
+      font-weight:700;
+      color:var(--muted);
+      font-size:0.72rem;
+      text-transform:uppercase;
+      letter-spacing:0.04em;
+      align-self:center;
+    }
+
+    tr.row-green td{ background:transparent; }
+    tr.row-yellow td{ background:transparent; }
+    tr.row-red td{ background:transparent; }
+    tr.row-green:hover td{ background:transparent; }
+    tr.row-yellow:hover td{ background:transparent; }
+    tr.row-red:hover td{ background:transparent; }
+
+    .row-timer{ text-align:left; }
+
+    .actions-links{ display:flex; flex-wrap:wrap; gap:6px; }
+
+    #emptyState{ background:var(--surface); border-radius:var(--radius); box-shadow:var(--shadow); }
+  }
+
+  @media (max-width: 480px){
+    h1{ font-size:1.5rem; }
+    .subtitle{ font-size:0.9rem; }
+    .kpi-card .kpi-value{ font-size:1.8rem; }
+    .chronometer-section{ font-size:0.95rem; padding:12px 14px; }
+    .checklist-section,
+    .load-section{ padding:18px; }
+    .floating-actions{ bottom:14px; right:14px; }
+    .floating-save-panel button{ padding:9px 12px; font-size:0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PANEL FLOTANTE DE PROGRESO (arriba a la izquierda) -->
+<div id="progressPanel" class="progress-panel">
+  <div class="progress-panel-header" id="progressPanelHeader">
+    <span>📊 Progreso de convocatorias</span>
+    <span class="chev">▾</span>
+  </div>
+  <div class="progress-panel-body" id="progressPanelBody">
+    <div class="progress-panel-empty">Sin convocatorias registradas.</div>
+  </div>
+</div>
+
+<!-- VENTANA FLOTANTE - ALERTAS AMARILLO/ROJO (arriba a la derecha) -->
+<div id="alertPanel" class="alert-panel">
+  <div class="alert-panel-header" id="alertPanelHeader">
+    <span>⚠️ Alertas cercanas</span>
+    <span class="chev">▾</span>
+  </div>
+  <div class="alert-panel-tabs">
+    <button class="alert-tab active" data-tab="yellow">Amarillo (≤15 días)</button>
+    <button class="alert-tab" data-tab="red">Rojo (≤7 días / Vencido)</button>
+  </div>
+  <div class="alert-panel-body" id="alertPanelBody">
+    <div class="alert-tab-content active" id="alertYellowContent">
+      <div class="alert-panel-empty">Sin convocatorias en fase amarilla.</div>
+    </div>
+    <div class="alert-tab-content" id="alertRedContent">
+      <div class="alert-panel-empty">Sin convocatorias en fase roja.</div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTONES FLOTANTES (abajo a la derecha) -->
+<div class="floating-actions">
+  <div class="floating-save-panel">
+    <button id="saveBtn" title="Guardar datos">💾 Guardar datos</button>
+  </div>
+  <button class="floating-add-btn" onclick="openModal()" title="Añadir convocatoria">+</button>
+</div>
+
+<div class="container">
+  <header>
+    <h1>📅 Convocatorias y Residencias Artísticas</h1>
+    <p class="subtitle">Gestiona oportunidades artísticas con cronómetro, checklist y carga de históricos</p>
+  </header>
+
+  <div class="chronometer-section">
+    <div id="globalChronometer">--:--:-- --/--/----</div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modalForm" class="modal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeModal()">&times;</span>
+      <h2>📅 Añadir convocatoria</h2>
+      <form id="convForm" class="form-section">
+        <label for="entity">Entidad/Institución:</label>
+        <input type="text" id="entity" placeholder="Ej. Fundación Cultural" required>
+
+        <label for="amount">Monto económico:</label>
+        <input type="number" step="0.01" id="amount" placeholder="Ej. 15000" min="0">
+
+        <label for="duration">Duración:</label>
+        <input type="text" id="duration" placeholder="Ej. 6 meses">
+
+        <label for="theme">Tema:</label>
+        <input type="text" id="theme" placeholder="Ej. Innovación sonora">
+
+        <label for="place">Lugar:</label>
+        <input type="text" id="place" placeholder="Ej. Barcelona">
+
+        <label for="link">Enlace:</label>
+        <input type="url" id="link" placeholder="Ej. https://ejemplo.com">
+
+        <label for="closeDate">Fecha de cierre:</label>
+        <input type="date" id="closeDate">
+
+        <button type="button" id="addBtn">Añadir convocatoria</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CHECKLIST / RESUMEN ESTADÍSTICO -->
+  <div class="checklist-section">
+    <h2>✅ Checklist de postulación — Resumen de progreso</h2>
+
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-total">
+        <div class="kpi-label">Activas</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-sub">convocatorias registradas</div>
+      </div>
+      <div class="kpi-card kpi-enviado">
+        <div class="kpi-label">Postulado</div>
+        <div class="kpi-value" id="kpiEnviado">0</div>
+        <div class="kpi-sub">checklist completo</div>
+      </div>
+      <div class="kpi-card kpi-proceso">
+        <div class="kpi-label">En proceso</div>
+        <div class="kpi-value" id="kpiProceso">0</div>
+        <div class="kpi-sub">checklist a medias</div>
+      </div>
+      <div class="kpi-card kpi-pendiente">
+        <div class="kpi-label">Por postular</div>
+        <div class="kpi-value" id="kpiPendiente">0</div>
+        <div class="kpi-sub">sin empezar</div>
+      </div>
+      <div class="kpi-card kpi-vencida">
+        <div class="kpi-label">Vencidas</div>
+        <div class="kpi-value" id="kpiVencida">0</div>
+        <div class="kpi-sub">fuera de plazo</div>
+      </div>
+    </div>
+
+    <div class="resumen-progreso">
+      <div class="donut-wrapper">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="66" fill="none" stroke="#ecebe8" stroke-width="18"></circle>
+          <circle id="donutFill" cx="80" cy="80" r="66" fill="none"
+                  stroke="#5fae72" stroke-width="18" stroke-linecap="round"
+                  stroke-dasharray="414.69" stroke-dashoffset="414.69"></circle>
+        </svg>
+        <div class="donut-center">
+          <div class="dc-value" id="donutValue">0%</div>
+          <div class="dc-label">postulado</div>
+        </div>
+      </div>
+
+      <div class="barras">
+        <div class="barra-row">
+          <div class="barra-head"><span>Postulado</span><strong id="barraEnviadoTxt">0</strong></div>
+          <div class="barra-track"><div class="barra-fill enviado" id="barraEnviado"></div></div>
+        </div>
+        <div class="barra-row">
+          <div class="barra-head"><span>En proceso</span><strong id="barraProcesoTxt">0</strong></div>
+          <div class="barra-track"><div class="barra-fill proceso" id="barraProceso"></div></div>
+        </div>
+        <div class="barra-row">
+          <div class="barra-head"><span>Por postular</span><strong id="barraPendienteTxt">0</strong></div>
+          <div class="barra-track"><div class="barra-fill pendiente" id="barraPendiente"></div></div>
+        </div>
+        <div class="barra-row">
+          <div class="barra-head"><span>Vencidas</span><strong id="barraVencidaTxt">0</strong></div>
+          <div class="barra-track"><div class="barra-fill vencida" id="barraVencida"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="resumen-nota" id="resumenNota">
+      Añade convocatorias para ver tu progreso aquí.
+    </div>
+  </div>
+
+  <!-- Cargar histórico -->
+  <div class="load-section">
+    <h2>📂 Cargar convocatorias (HTML o CSV)</h2>
+    <input type="file" id="loadHtml" accept=".html,.htm,.csv,text/html,text/csv" multiple>
+    <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-controls="loadHtml" aria-label="Seleccionar archivos HTML o CSV">
+      <p>Seleccionar archivo</p>
+      <small>Arrastra un archivo HTML o CSV aquí, o haz clic para seleccionarlo</small>
+    </div>
+    <div class="csv-filename" id="loadedContent"></div>
+  </div>
+
+  <!-- TABLA A ANCHO COMPLETO -->
+  <div class="table-section">
+    <h2>📋 Convocatorias registradas</h2>
+    <table id="convTable">
+      <thead>
+        <tr>
+          <th>Entidad</th>
+          <th>Monto</th>
+          <th>Duración</th>
+          <th>Tema</th>
+          <th>Lugar</th>
+          <th>Enlace</th>
+          <th>Cierre</th>
+          <th>Estado</th>
+          <th>Tiempo restante</th>
+          <th>Acciones</th>
+          <th>Checklist</th>
+        </tr>
+      </thead>
+      <tbody id="convBody"></tbody>
+    </table>
+    <div id="emptyState" class="empty-state" style="display:none;">
+      <p>No hay convocatorias registradas.</p>
+      <p>Añade una nueva convocatoria usando el botón flotante.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // ==== Variables globales ====
+    const STATE_KEY = 'convocatorias';
+    let convocatorias = JSON.parse(localStorage.getItem(STATE_KEY)) || [];
+
+    const globalChronometerEl = document.getElementById('globalChronometer');
+    const convBody = document.getElementById('convBody');
+    const emptyState = document.getElementById('emptyState');
+    const addBtn = document.getElementById('addBtn');
+    const fileInput = document.getElementById('loadHtml');
+    const dropZone = document.getElementById('dropZone');
+    const loadedContent = document.getElementById('loadedContent');
+    const saveBtn = document.getElementById('saveBtn');
+    const modal = document.getElementById('modalForm');
+    const modalClose = document.querySelector('.modal-close');
+
+    const progressPanel = document.getElementById('progressPanel');
+    const progressPanelHeader = document.getElementById('progressPanelHeader');
+    const progressPanelBody = document.getElementById('progressPanelBody');
+
+    const alertPanel = document.getElementById('alertPanel');
+    const alertPanelHeader = document.getElementById('alertPanelHeader');
+    const alertPanelBody = document.getElementById('alertPanelBody');
+    const alertYellowContent = document.getElementById('alertYellowContent');
+    const alertRedContent = document.getElementById('alertRedContent');
+    const alertTabs = document.querySelectorAll('.alert-tab');
+
+    const kpiTotal = document.getElementById('kpiTotal');
+    const kpiEnviado = document.getElementById('kpiEnviado');
+    const kpiProceso = document.getElementById('kpiProceso');
+    const kpiPendiente = document.getElementById('kpiPendiente');
+    const kpiVencida = document.getElementById('kpiVencida');
+
+    const donutFill = document.getElementById('donutFill');
+    const donutValue = document.getElementById('donutValue');
+
+    const barraEnviado = document.getElementById('barraEnviado');
+    const barraProceso = document.getElementById('barraProceso');
+    const barraPendiente = document.getElementById('barraPendiente');
+    const barraVencida = document.getElementById('barraVencida');
+    const barraEnviadoTxt = document.getElementById('barraEnviadoTxt');
+    const barraProcesoTxt = document.getElementById('barraProcesoTxt');
+    const barraPendienteTxt = document.getElementById('barraPendienteTxt');
+    const barraVencidaTxt = document.getElementById('barraVencidaTxt');
+    const resumenNota = document.getElementById('resumenNota');
+
+    const TOTAL_TAREAS = 5;
+    const DIAS_GRACIA_ELIMINACION = 2;
+    const DONUT_CIRCUNFERENCIA = 414.69;
+
+    // ==== Detección de duplicados ====
+    // Genera una clave única normalizada para comparar convocatorias
+    function getDedupeKey(fila){
+      const entity = (fila.entity || '').trim().toLowerCase();
+      const theme = (fila.theme || '').trim().toLowerCase();
+      const link = (fila.link || '').trim().toLowerCase();
+      // Normalizar fecha a YYYY-MM-DD si es posible
+      let fecha = '';
+      if(fila.closingDate){
+        const d = new Date(fila.closingDate);
+        if(!Number.isNaN(d.getTime())){
+          fecha = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+        } else {
+          fecha = fila.closingDate.trim();
+        }
+      }
+      return `${entity}|${theme}|${fecha}|${link}`;
+    }
+
+    function esDuplicado(nuevaFila, listaExistente = null){
+      const key = getDedupeKey(nuevaFila);
+      const lista = listaExistente || convocatorias;
+      return lista.some(existente => getDedupeKey(existente) === key);
+    }
+
+    // ==== Utilidades ====
+    function pad(n){ return n.toString().padStart(2,'0'); }
+
+    function updateGlobalChronometer(){
+      const now = new Date();
+      const h = pad(now.getHours());
+      const m = pad(now.getMinutes());
+      const s = pad(now.getSeconds());
+      const d = pad(now.getDate());
+      const mo = pad(now.getMonth()+1);
+      const y = now.getFullYear();
+      globalChronometerEl.textContent = `${h}:${m}:${s} - ${d}/${mo}/${y}`;
+    }
+
+    function formatFecha(iso){
+      if(!iso) return '-';
+      const d = new Date(iso);
+      if(Number.isNaN(d.getTime())) return String(iso);
+      return d.toLocaleDateString('es-ES', {day:'2-digit', month:'2-digit', year:'numeric'});
+    }
+
+    function escapeHtml(text){
+      const div = document.createElement('div');
+      div.textContent = text == null ? '' : text;
+      return div.innerHTML;
+    }
+
+    function normalizeUrl(url){
+      if(!url) return '';
+      const trimmed = url.trim();
+      if(!trimmed) return '';
+      if(/^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) return '';
+      const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+      try{
+        const parsed = new URL(candidate);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : '';
+      }catch{
+        return '';
+      }
+    }
+
+    function diasRestantes(fechaISO){
+      if(!fechaISO) return null;
+      const closeDate = new Date(fechaISO);
+      const now = new Date();
+      return (closeDate - now) / (1000*60*60*24);
+    }
+
+    function colorClassPorDias(dias){
+      if(dias === null) return '';
+      if(dias < 0) return 'row-red';
+      if(dias < 7) return 'row-red';
+      if(dias <= 15) return 'row-yellow';
+      return 'row-green';
+    }
+
+    function textoRestante(dias){
+      if(dias === null) return '';
+      if(dias < 0) return 'Vencido';
+      const totalMin = Math.floor(dias * 24 * 60);
+      const d = Math.floor(totalMin / (24*60));
+      const h = Math.floor((totalMin / 60) % 24);
+      const m = totalMin % 60;
+      return `${d}d ${h}h ${m}m`;
+    }
+
+    function statusBadgeClass(status){
+      const s = (status || 'Pendiente').toLowerCase();
+      if(s === 'enviado') return 'status-badge status-enviado';
+      if(s === 'en proceso') return 'status-badge status-proceso';
+      return 'status-badge status-pendiente';
+    }
+
+    function statusKey(status){
+      const s = (status || 'Pendiente').toLowerCase();
+      if(s === 'enviado') return 'enviado';
+      if(s === 'en proceso') return 'proceso';
+      return 'pendiente';
+    }
+
+    // ==== Persistencia ====
+    function save(){
+      localStorage.setItem(STATE_KEY, JSON.stringify(convocatorias));
+    }
+
+    // ==== Checklist ====
+    function getTasks(item){
+      if(!item.tasks) item.tasks = {};
+      return item.tasks;
+    }
+
+    function contarTareasCompletadas(item){
+      const tasks = getTasks(item);
+      let n = 0;
+      for(let i=1; i<=TOTAL_TAREAS; i++){
+        if(tasks[String(i)]) n++;
+      }
+      return n;
+    }
+
+    function recalcularEstado(item){
+      const completadas = contarTareasCompletadas(item);
+      if(completadas === 0){
+        item.status = 'Pendiente';
+      } else if(completadas >= TOTAL_TAREAS){
+        item.status = 'Enviado';
+      } else {
+        item.status = 'En proceso';
+      }
+      return item.status;
+    }
+
+    // ==== Limpieza automática ====
+    function limpiarVencidasSinChecklist(){
+      const ahora = new Date();
+      const antes = convocatorias.length;
+      convocatorias = convocatorias.filter(item => {
+        if(!item.closingDate) return true;
+        const closeDate = new Date(item.closingDate);
+        const diffDias = (ahora - closeDate) / (1000*60*60*24);
+        const completadas = contarTareasCompletadas(item);
+        if(diffDias > DIAS_GRACIA_ELIMINACION && completadas === 0) return false;
+        return true;
+      });
+      if(convocatorias.length !== antes){
+        save();
+        renderAll();
+      }
+    }
+
+    // ==== Tabla ====
+    function renderTable(){
+      convBody.innerHTML = '';
+      if(convocatorias.length === 0){
+        emptyState.style.display = 'block';
+        return;
+      }
+      emptyState.style.display = 'none';
+
+      convocatorias.forEach(item => {
+        const tr = document.createElement('tr');
+        recalcularEstado(item);
+
+        const dias = diasRestantes(item.closingDate);
+        const claseColor = colorClassPorDias(dias);
+        if(claseColor) tr.classList.add(claseColor);
+
+        let enlaceHtml = '-';
+        if(item.link){
+          const url = normalizeUrl(item.link);
+          enlaceHtml = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Abrir enlace</a>`;
+        }
+
+        const tasks = getTasks(item);
+        const checklistHtml = [1,2,3,4,5].map(n => {
+          const label = {
+            1:'Revisar enlace de postulación',
+            2:'Revisar requisitos',
+            3:'Crear proyecto',
+            4:'Redactar carta',
+            5:'Enviar postulación'
+          }[n];
+          const checked = tasks[String(n)] ? 'checked' : '';
+          return `<label><input type="checkbox" data-id="${item.id}" data-task="${n}" ${checked}> ${label}</label>`;
+        }).join('');
+
+        // data-label para la vista móvil en tarjetas
+        tr.innerHTML = `
+          <td data-label="Entidad">${escapeHtml(item.entity)}</td>
+          <td data-label="Monto">${escapeHtml(item.amount == null || item.amount === '' ? '-' : String(item.amount))}</td>
+          <td data-label="Duración">${escapeHtml(item.duration)}</td>
+          <td data-label="Tema">${escapeHtml(item.theme)}</td>
+          <td data-label="Lugar">${escapeHtml(item.place)}</td>
+          <td data-label="Enlace">${enlaceHtml}</td>
+          <td data-label="Cierre">${escapeHtml(item.closingDateText || formatFecha(item.closingDate))}</td>
+          <td data-label="Estado"><span class="${statusBadgeClass(item.status)}" data-status-id="${item.id}">${escapeHtml(item.status || 'Pendiente')}</span></td>
+          <td data-label="Tiempo restante" class="row-timer">${textoRestante(dias)}</td>
+          <td data-label="Acciones" class="actions-links">
+            <a href="javascript:void(0)" class="proyecto-link" data-id="${item.id}" title="Proyecto">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            </a>
+            <a href="javascript:void(0)" class="delete-row" data-id="${item.id}" title="Eliminar">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </a>
+          </td>
+          <td data-label="Checklist">
+            <button class="checklist-toggle" data-id="${item.id}">Ver checklist</button>
+            <div class="row-checklist" style="display:none;">
+              ${checklistHtml}
+            </div>
+          </td>
+        `;
+        convBody.appendChild(tr);
+      });
+    }
+
+    // ==== Panel flotante progreso ====
+    function renderProgressPanel(){
+      progressPanelBody.innerHTML = '';
+      if(convocatorias.length === 0){
+        const empty = document.createElement('div');
+        empty.className = 'progress-panel-empty';
+        empty.textContent = 'Sin convocatorias registradas.';
+        progressPanelBody.appendChild(empty);
+        return;
+      }
+
+      convocatorias.forEach(item => {
+        recalcularEstado(item);
+        const completadas = contarTareasCompletadas(item);
+        const porcentaje = Math.round((completadas / TOTAL_TAREAS) * 100);
+        const sk = statusKey(item.status);
+        const dias = diasRestantes(item.closingDate);
+        const claseColor = colorClassPorDias(dias);
+
+        const div = document.createElement('div');
+        div.className = 'progress-item' + (claseColor ? ' ' + claseColor : '');
+        div.innerHTML = `
+          <div class="pi-entity">${escapeHtml(item.entity)}</div>
+          <div class="pi-theme">${escapeHtml(item.theme || 'Sin tema')}</div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill ${sk}" style="width:${porcentaje}%"></div>
+          </div>
+          <div class="pi-meta">
+            <span class="pi-status ${sk}">${escapeHtml(item.status || 'Pendiente')}</span>
+            <span>${completadas}/${TOTAL_TAREAS} · ${porcentaje}%</span>
+          </div>
+        `;
+        progressPanelBody.appendChild(div);
+      });
+    }
+
+    // ==== Panel de alertas (amarillo/rojo) ====
+    function renderAlertPanel(){
+      alertYellowContent.innerHTML = '';
+      alertRedContent.innerHTML = '';
+
+      let yellowCount = 0;
+      let redCount = 0;
+
+      convocatorias.forEach(item => {
+        recalcularEstado(item);
+        const dias = diasRestantes(item.closingDate);
+        const claseColor = colorClassPorDias(dias);
+
+        if(claseColor === 'row-yellow'){
+          yellowCount++;
+          const div = document.createElement('div');
+          div.className = 'alert-item';
+          const diasNum = Math.ceil(dias);
+          div.innerHTML = `
+            <div class="ai-entity">${escapeHtml(item.entity)}</div>
+            <div class="ai-theme">${escapeHtml(item.theme || 'Sin tema')}</div>
+            <div class="ai-meta">
+              <span class="ai-status yellow">Amarillo</span>
+              <span class="ai-days">${diasNum} día${diasNum !== 1 ? 's' : ''}</span>
+            </div>
+          `;
+          alertYellowContent.appendChild(div);
+        } else if(claseColor === 'row-red'){
+          redCount++;
+          const div = document.createElement('div');
+          div.className = 'alert-item red';
+          const diasNum = dias < 0 ? Math.ceil(Math.abs(dias)) : Math.ceil(dias);
+          const label = dias < 0 ? 'Vencido' : 'Rojo';
+          div.innerHTML = `
+            <div class="ai-entity">${escapeHtml(item.entity)}</div>
+            <div class="ai-theme">${escapeHtml(item.theme || 'Sin tema')}</div>
+            <div class="ai-meta">
+              <span class="ai-status red">${label}</span>
+              <span class="ai-days ${dias < 0 ? 'urgent' : ''}">${dias < 0 ? diasNum + ' día' + (diasNum !== 1 ? 's' : '') + ' vencido' : diasNum + ' día' + (diasNum !== 1 ? 's' : '')}</span>
+            </div>
+          `;
+          alertRedContent.appendChild(div);
+        }
+      });
+
+      if(yellowCount === 0){
+        alertYellowContent.innerHTML = '<div class="alert-panel-empty">Sin convocatorias en fase amarilla.</div>';
+      }
+      if(redCount === 0){
+        alertRedContent.innerHTML = '<div class="alert-panel-empty">Sin convocatorias en fase roja.</div>';
+      }
+
+      // Actualizar texto de las pestañas
+      alertTabs[0].textContent = `Amarillo (≤15 días) ${yellowCount > 0 ? '· ' + yellowCount : ''}`;
+      alertTabs[1].textContent = `Rojo (≤7 días / Vencido) ${redCount > 0 ? '· ' + redCount : ''}`;
+    }
+
+    // ==== Resumen estadístico ====
+    function renderResumen(){
+      let enviado = 0, proceso = 0, pendiente = 0, vencida = 0;
+
+      convocatorias.forEach(item => {
+        recalcularEstado(item);
+        const dias = diasRestantes(item.closingDate);
+        const esVencida = (dias !== null && dias < 0);
+
+        if(esVencida){
+          vencida++;
+        } else if(item.status === 'Enviado'){
+          enviado++;
+        } else if(item.status === 'En proceso'){
+          proceso++;
+        } else {
+          pendiente++;
+        }
+      });
+
+      const total = convocatorias.length;
+
+      kpiTotal.textContent = total;
+      kpiEnviado.textContent = enviado;
+      kpiProceso.textContent = proceso;
+      kpiPendiente.textContent = pendiente;
+      kpiVencida.textContent = vencida;
+
+      function pct(n){ return total > 0 ? Math.round((n / total) * 100) : 0; }
+
+      barraEnviado.style.width = pct(enviado) + '%';
+      barraProceso.style.width = pct(proceso) + '%';
+      barraPendiente.style.width = pct(pendiente) + '%';
+      barraVencida.style.width = pct(vencida) + '%';
+
+      barraEnviadoTxt.textContent = `${enviado} (${pct(enviado)}%)`;
+      barraProcesoTxt.textContent = `${proceso} (${pct(proceso)}%)`;
+      barraPendienteTxt.textContent = `${pendiente} (${pct(pendiente)}%)`;
+      barraVencidaTxt.textContent = `${vencida} (${pct(vencida)}%)`;
+
+      const progresoPct = total > 0 ? Math.round((enviado / total) * 100) : 0;
+      const offset = DONUT_CIRCUNFERENCIA * (1 - progresoPct / 100);
+      donutFill.setAttribute('stroke-dashoffset', offset);
+      donutValue.textContent = progresoPct + '%';
+
+      if(progresoPct >= 75) donutFill.setAttribute('stroke', '#5fae72');
+      else if(progresoPct >= 40) donutFill.setAttribute('stroke', '#e0b93a');
+      else donutFill.setAttribute('stroke', '#c85a56');
+
+      if(total === 0){
+        resumenNota.textContent = 'Añade convocatorias para ver tu progreso aquí.';
+      } else {
+        const faltan = proceso + pendiente;
+        resumenNota.textContent =
+          `Tienes ${total} convocatoria${total !== 1 ? 's' : ''} activa${total !== 1 ? 's' : ''}. ` +
+          `Te has postulado a ${enviado} y te quedan ${faltan} por gestionar` +
+          (vencida > 0 ? ` (${vencida} vencida${vencida !== 1 ? 's' : ''}).` : '.');
+      }
+    }
+
+    function renderAll(){
+      renderTable();
+      renderProgressPanel();
+      renderAlertPanel();
+      renderResumen();
+    }
+
+    // ==== Modal ====
+    window.openModal = function openModal(){
+      modal.style.display = 'flex';
+      document.getElementById('convForm').reset();
+    }
+
+    function closeModal(){
+      modal.style.display = 'none';
+      document.getElementById('convForm').reset();
+    }
+
+    modalClose.addEventListener('click', closeModal);
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    // ==== Añadir ====
+    function addConvocatoria(){
+      const entity = document.getElementById('entity').value.trim();
+      const amount = parseFloat(document.getElementById('amount').value) || 0;
+      const duration = document.getElementById('duration').value.trim();
+      const theme = document.getElementById('theme').value.trim();
+      const place = document.getElementById('place').value.trim();
+      const link = normalizeUrl(document.getElementById('link').value.trim());
+      const closeDate = document.getElementById('closeDate').value;
+
+      if(!entity || !duration || !theme || !place || !closeDate){
+        alert('Por favor completa todos los campos obligatorios.');
+        return;
+      }
+
+      const nuevaFila = {
+        id: Date.now(),
+        entity, amount, duration, theme, place, link,
+        closingDate: closeDate,
+        status: 'Pendiente',
+        tasks: {},
+        createdAt: new Date().toISOString()
+      };
+
+      // Verificar duplicado
+      if(esDuplicado(nuevaFila)){
+        alert('Esta convocatoria ya existe (entidad, tema, fecha de cierre y enlace coinciden).');
+        return;
+      }
+
+      convocatorias.unshift(nuevaFila);
+
+      save();
+      renderAll();
+      closeModal();
+    }
+
+    addBtn.addEventListener('click', addConvocatoria);
+
+    // ==== Interacción tabla ====
+    convBody.addEventListener('click', (e) => {
+      const deleteBtn = e.target.closest('.delete-row');
+      if(deleteBtn){
+        const id = deleteBtn.dataset.id;
+        if(confirm('¿Eliminar esta convocatoria?')){
+          convocatorias = convocatorias.filter(r => String(r.id) !== id);
+          save();
+          renderAll();
+        }
+      }
+
+      const proyectoBtn = e.target.closest('.proyecto-link');
+      if(proyectoBtn){
+        // Placeholder para "Proyecto" - no enrutado por el momento
+        const id = proyectoBtn.dataset.id;
+        const item = convocatorias.find(r => String(r.id) === id);
+        if(item){
+          alert(`Proyecto para "${item.entity}" - ${item.theme}\n\nEsta funcionalidad estará disponible próximamente.`);
+        }
+      }
+
+      const toggleBtn = e.target.closest('.checklist-toggle');
+      if(toggleBtn){
+        const rowChecklist = toggleBtn.nextElementSibling;
+        if(rowChecklist && rowChecklist.classList.contains('row-checklist')){
+          rowChecklist.style.display = rowChecklist.style.display === 'none' ? 'block' : 'none';
+        }
+      }
+    });
+
+    convBody.addEventListener('change', (e) => {
+      if(e.target.type === 'checkbox' && e.target.dataset.id){
+        const id = e.target.dataset.id;
+        const item = convocatorias.find(r => String(r.id) === id);
+        if(!item) return;
+        getTasks(item)[e.target.dataset.task] = e.target.checked;
+
+        const nuevoEstado = recalcularEstado(item);
+        save();
+
+        const badge = convBody.querySelector(`[data-status-id="${id}"]`);
+        if(badge){
+          badge.textContent = nuevoEstado;
+          badge.className = statusBadgeClass(nuevoEstado);
+        }
+
+        renderProgressPanel();
+        renderAlertPanel();
+        renderResumen();
+      }
+    });
+
+    // ==== Pestañas del panel de alertas ====
+    alertTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        alertTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const tabId = tab.dataset.tab;
+        document.querySelectorAll('.alert-tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById(`alert${tabId.charAt(0).toUpperCase() + tabId.slice(1)}Content`).classList.add('active');
+      });
+    });
+
+    // ==== Carga de archivos ====
+    function normalizeHeader(value){
+      return String(value || '')
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    }
+
+    const importHeaderAliases = {
+      entity: ['entidad institucion', 'entidad', 'institucion', 'institution', 'entity'],
+      amount: ['monto economico', 'monto', 'importe', 'amount'],
+      duration: ['duracion', 'duration'],
+      theme: ['tema', 'theme'],
+      place: ['lugar', 'place'],
+      link: ['enlace de la convocatoria', 'enlace', 'link', 'url'],
+      closingDate: ['fecha de cierre', 'fecha cierre', 'cierre', 'closing date', 'closingdate']
+    };
+
+    function mapImportHeaders(headers){
+      const normalizedHeaders = headers.map(normalizeHeader);
+      const indexes = {};
+      Object.entries(importHeaderAliases).forEach(([field, aliases]) => {
+        const aliasSet = aliases.map(normalizeHeader);
+        const index = normalizedHeaders.findIndex(header => aliasSet.includes(header));
+        if(index !== -1) indexes[field] = index;
+      });
+      if(indexes.entity === undefined){
+        throw new Error('No se encontró la columna de entidad/institución.');
+      }
+      return indexes;
+    }
+
+    function recordsFromRows(headers, rows){
+      const indexes = mapImportHeaders(headers);
+      return rows.map(values => {
+        const value = field => indexes[field] === undefined ? '' : String(values[indexes[field]] || '').trim();
+        return {
+          entity: value('entity'),
+          amount: value('amount'),
+          duration: value('duration'),
+          theme: value('theme'),
+          place: value('place'),
+          link: value('link'),
+          closingDateText: value('closingDate')
+        };
+      }).filter(record => record.entity);
+    }
+
+    function parseCSV(text){
+      const source = String(text || '').replace(/^﻿/, '');
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for(let i = 0; i < source.length; i++){
+        const char = source[i];
+        if(char === '"'){
+          if(inQuotes && source[i + 1] === '"'){
+            field += '"';
+            i++;
+          }else{
+            inQuotes = !inQuotes;
+          }
+        }else if(char === ',' && !inQuotes){
+          row.push(field);
+          field = '';
+        }else if((char === '\n' || char === '\r') && !inQuotes){
+          if(char === '\r' && source[i + 1] === '\n') i++;
+          row.push(field);
+          if(row.some(value => value.trim())) rows.push(row);
+          row = [];
+          field = '';
+        }else{
+          field += char;
+        }
+      }
+
+      if(inQuotes) throw new Error('El CSV contiene comillas sin cerrar.');
+      row.push(field);
+      if(row.some(value => value.trim())) rows.push(row);
+      if(rows.length < 2) return [];
+      return recordsFromRows(rows[0], rows.slice(1));
+    }
+
+    function parseHTML(text){
+      const importedDocument = new DOMParser().parseFromString(text, 'text/html');
+      const tables = Array.from(importedDocument.querySelectorAll('table'));
+      for(const table of tables){
+        const tableRows = Array.from(table.rows);
+        const headerIndex = tableRows.findIndex(row => row.querySelector('th'));
+        if(headerIndex === -1) continue;
+
+        const headerCells = Array.from(tableRows[headerIndex].cells);
+        const headers = headerCells.map(cell => cell.textContent.trim());
+        let indexes;
+        try{
+          indexes = mapImportHeaders(headers);
+        }catch{
+          continue;
+        }
+
+        const dataRows = tableRows.slice(headerIndex + 1).map(row => {
+          const cells = Array.from(row.cells);
+          const values = cells.map(cell => cell.textContent.trim());
+          if(indexes.link !== undefined && cells[indexes.link]){
+            const link = cells[indexes.link].querySelector('a[href]');
+            if(link) values[indexes.link] = link.href;
+          }
+          return values;
+        });
+        return recordsFromRows(headers, dataRows);
+      }
+      throw new Error('No se encontró una tabla HTML con columnas de entidad/institución.');
+    }
+
+    function parseFutureCloseDate(label){
+      const value = String(label || '');
+      const isoMatch = value.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
+      const localMatch = value.match(/(?:^|\D)(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?!\d)/);
+      if(!isoMatch && !localMatch) return '';
+
+      const year = Number(isoMatch ? isoMatch[1] : localMatch[3]);
+      const month = Number(isoMatch ? isoMatch[2] : localMatch[2]);
+      const day = Number(isoMatch ? isoMatch[3] : localMatch[1]);
+      const date = new Date(year, month - 1, day);
+      if(date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return '';
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if(date < today) return '';
+      return `${year}-${pad(month)}-${pad(day)}`;
+    }
+
+    function createImportedConvocatoria(record, id){
+      return {
+        id,
+        entity: record.entity,
+        amount: record.amount,
+        duration: record.duration,
+        theme: record.theme,
+        place: record.place,
+        link: normalizeUrl(record.link),
+        closingDate: parseFutureCloseDate(record.closingDateText),
+        closingDateText: record.closingDateText,
+        status: 'Pendiente',
+        tasks: {},
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    async function handleFiles(fileList){
+      const files = Array.from(fileList || []);
+      if(files.length === 0) return;
+      loadedContent.textContent = `Leyendo ${files.length} archivo(s)…`;
+
+      let importedCount = 0;
+      const errors = [];
+      let nextId = Date.now();
+
+      for(const file of files){
+        try{
+          const text = await file.text();
+          const records = /\.csv$/i.test(file.name) || file.type === 'text/csv'
+            ? parseCSV(text)
+            : parseHTML(text);
+          if(records.length === 0){
+            errors.push(`${file.name}: no contiene convocatorias con entidad.`);
+            continue;
+          }
+
+          const usedIds = new Set(convocatorias.map(item => String(item.id)));
+          const imported = records.map(record => {
+            while(usedIds.has(String(nextId))) nextId++;
+            const item = createImportedConvocatoria(record, nextId);
+            usedIds.add(String(nextId));
+            nextId++;
+            return item;
+          });
+
+          // Filtrar duplicados: contra lo ya existente Y entre las filas del mismo archivo
+          const filasUnicas = [];
+          imported.forEach(fila => {
+            if(!esDuplicado(fila) && !esDuplicado(fila, filasUnicas)){
+              filasUnicas.push(fila);
+            }
+          });
+
+          // También filtrar duplicados contra la lista completa actualizada (por si se cargan varios archivos)
+          const todasExistentes = [...convocatorias, ...filasUnicas];
+          const filasFinales = [];
+          filasUnicas.forEach(fila => {
+            if(!esDuplicado(fila, filasFinales)){
+              filasFinales.push(fila);
+            }
+          });
+
+          convocatorias.push(...filasFinales);
+          importedCount += filasFinales.length;
+        }catch(error){
+          errors.push(`${file.name}: ${error.message || 'no se pudo leer el archivo.'}`);
+        }
+      }
+
+      if(importedCount > 0){
+        save();
+        renderAll();
+      }
+      loadedContent.textContent = [
+        importedCount ? `Se cargaron ${importedCount} convocatorias.` : 'No se cargaron convocatorias.',
+        ...errors
+      ].join(' ');
+    }
+
+    dropZone.addEventListener('dragover', (e)=>{ e.preventDefault(); dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', ()=>{ dropZone.classList.remove('drag-over'); });
+    dropZone.addEventListener('click', ()=> fileInput.click());
+    dropZone.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    dropZone.addEventListener('drop', (e)=>{
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    fileInput.addEventListener('change', ()=>{
+      handleFiles(fileInput.files);
+      fileInput.value = '';
+    });
+
+    saveBtn.addEventListener('click', save);
+
+    progressPanelHeader.addEventListener('click', () => {
+      progressPanel.classList.toggle('collapsed');
+    });
+
+    alertPanelHeader.addEventListener('click', () => {
+      alertPanel.classList.toggle('collapsed');
+    });
+
+    // ==== Init ====
+    function init(){
+      updateGlobalChronometer();
+      setInterval(updateGlobalChronometer, 1000);
+      limpiarVencidasSinChecklist();
+      renderAll();
+      setInterval(limpiarVencidasSinChecklist, 60 * 1000);
+    }
+
+    init();
+  });
+</script>
+</body>
+</html>

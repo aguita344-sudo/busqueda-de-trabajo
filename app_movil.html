@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mi Búsqueda Pro - App Móvil</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#5c8081">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --ink: #2d2d2d;
+    --muted: #6b6b6b;
+    --accent: #7a9e9f;
+    --accent-dark: #5c8081;
+    --border: #e8e3db;
+    --radius: 12px;
+    --shadow: 0 4px 14px rgba(0,0,0,0.06);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    margin: 0;
+    padding: 0;
+    padding-bottom: 70px; /* Espacio para la barra inferior */
+  }
+
+  header {
+    background: var(--accent-dark);
+    color: #fff;
+    padding: 16px 20px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  header h1 { margin: 0; font-size: 1.25rem; font-weight: 600; }
+  header p { margin: 4px 0 0; font-size: 0.8rem; opacity: 0.85; }
+
+  .container {
+    padding: 16px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Tarjetas y Contenido */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card h3 { margin-top: 0; font-size: 1.05rem; color: var(--accent-dark); display: flex; justify-content: space-between; align-items: center; }
+
+  /* Pestañas inferiores (Navegación Móvil) */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 1000;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+  }
+  .nav-item {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 1;
+    padding: 6px 0;
+  }
+  .nav-item span { font-size: 1.2rem; margin-bottom: 2px; }
+  .nav-item.active { color: var(--accent-dark); }
+
+  /* Botones e Inputs */
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    text-align: center;
+    margin-top: 8px;
+  }
+  button.primary:active { background: var(--accent-dark); }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-top: 6px;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+
+  .badge {
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .badge-blue { background: #e4eaf2; color: #2f5f8f; }
+  .badge-yellow { background: #fff4cc; color: #725d00; }
+  .badge-green { background: #d7e8e8; color: #2f6b6c; }
+
+  .iframe-container {
+    width: 100%;
+    height: calc(100vh - 140px);
+    border: none;
+    border-radius: var(--radius);
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="appTitle">📅 Convocatorias</h1>
+  <p>Gestión móvil optimizada</p>
+</header>
+
+<div class="container">
+  <!-- Vista 1: Convocatorias -->
+  <div id="view-convocatorias" class="view active">
+    <div class="card">
+      <h3><span>📅 Convocatorias Artísticas</span> <button class="primary" style="width:auto; padding:6px 12px; margin:0;" onclick="alert('Usa la versión web completa para añadir masivas o sincronizar con Drive si es necesario.')">＋ Añadir</button></h3>
+      <p style="font-size: 0.85rem; color: var(--muted);">Aquí tienes el acceso rápido optimizado a tus convocatorias y residencias.</p>
+    </div>
+    <div class="card" style="padding:0; overflow:hidden;">
+      <iframe src="convocatorias y residencias artísticas.html" class="iframe-container"></iframe>
+    </div>
+  </div>
+
+  <!-- Vista 2: Seguimiento de Postulaciones -->
+  <div id="view-postulaciones" class="view">
+    <div class="card">
+      <h3><span>💼 Ofertas de Empleo y Postulaciones</span></h3>
+      <p style="font-size: 0.85rem; color: var(--muted);">Seguimiento diario adaptado a pantalla móvil.</p>
+    </div>
+    <div class="card" style="padding:0; overflow:hidden;">
+      <iframe src="Seguimiento_Postulaciones.html" class="iframe-container"></iframe>
+    </div>
+  </div>
+
+  <!-- Vista 3: CV y Cartas -->
+  <div id="view-cv" class="view">
+    <div class="card">
+      <h3><span>📄 CV y Carta de Presentación</span></h3>
+    </div>
+    <div class="card" style="padding:0; overflow:hidden;">
+      <iframe src="CV_Carta_ATS.html" class="iframe-container"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- Barra de navegación inferior móvil -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab('convocatorias', '📅 Convocatorias', this)">
+    <span>📅</span>Convocatorias
+  </button>
+  <button class="nav-item" onclick="switchTab('postulaciones', '💼 Postulaciones', this)">
+    <span>💼</span>Empleo
+  </button>
+  <button class="nav-item" onclick="switchTab('cv', '📄 CV & Cartas', this)">
+    <span>📄</span>CV / Carta
+  </button>
+</nav>
+
+<script>
+  function switchTab(tabId, titleText, btnElement) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+    document.getElementById('view-' + tabId).classList.add('active');
+    btnElement.classList.add('active');
+    document.getElementById('appTitle').textContent = titleText;
+    window.scrollTo(0, 0);
+  }
+
+  // Registro de PWA (Service Worker simple si se aloja en servidor estático)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

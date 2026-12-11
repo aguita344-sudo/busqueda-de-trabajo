@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Panel Personal · Contenedor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root{
+    --bg:#1f2426;
+    --surface:#ffffff;
+    --ink:#2d2d2d;
+    --accent:#7a9e9f;
+    --accent-dark:#5c8081;
+    --nav-h:52px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    font-family:'Segoe UI','Roboto','Helvetica Neue',Arial,sans-serif;
+    background:var(--bg);
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    overflow:hidden;
+  }
+
+  /* ===== BARRA DE NAVEGACIÓN ===== */
+  .main-nav{
+    flex:0 0 var(--nav-h);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    padding:8px 18px;
+    background:var(--accent-dark);
+    color:#fff;
+    box-shadow:0 2px 10px rgba(0,0,0,0.25);
+    z-index:10;
+  }
+  .main-nav .brand{
+    font-weight:700;
+    font-size:1rem;
+    margin-right:18px;
+    letter-spacing:0.02em;
+    white-space:nowrap;
+  }
+  .main-nav button{
+    background:rgba(255,255,255,0.12);
+    color:#fff;
+    border:1px solid rgba(255,255,255,0.28);
+    padding:9px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-family:inherit;
+    font-size:0.9rem;
+    font-weight:600;
+    transition:all 0.2s;
+    white-space:nowrap;
+  }
+  .main-nav button:hover{ background:rgba(255,255,255,0.28); }
+  .main-nav button.active{
+    background:#fff;
+    color:var(--accent-dark);
+    border-color:#fff;
+    box-shadow:0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  /* ===== CONTENEDOR DE IFRAMES ===== */
+  .frames-wrapper{
+    flex:1 1 auto;
+    position:relative;
+    background:#f7f5f0;
+  }
+  .frame-view{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    border:0;
+    display:none;
+    background:#f7f5f0;
+  }
+  .frame-view.active{ display:block; }
+
+  iframe{
+    width:100%;
+    height:100%;
+    border:0;
+    display:block;
+    background:#fff;
+  }
+
+  /* Aviso si un iframe no puede cargar el archivo */
+  .fallback-msg{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:24px;
+    color:#555;
+    background:#f7f5f0;
+    font-size:0.95rem;
+    line-height:1.6;
+  }
+  .fallback-msg strong{ color:#b04a3f; font-size:1.1rem; display:block; margin-bottom:10px; }
+  .fallback-msg code{
+    background:#ece8e0;
+    padding:2px 6px;
+    border-radius:4px;
+    font-family:Consolas,monospace;
+    font-size:0.9em;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== NAVEGACIÓN (3 opciones) ===== -->
+<nav class="main-nav">
+  <span class="brand">🗂️ Panel Personal</span>
+  <button class="active" data-frame="frame-convocatorias">📅 Convocatorias</button>
+  <button data-frame="frame-cv">📄 CV / Carta</button>
+  <button data-frame="frame-postulaciones">💼 Ofertas de trabajo</button>
+</nav>
+
+<!-- ===== CONTENEDOR DE IFRAMES ===== -->
+<div class="frames-wrapper">
+
+  <!-- Módulo 1: Convocatorias -->
+  <div class="frame-view active" id="frame-convocatorias">
+    <iframe
+      src="convocatorias%20y%20residencias%20art%C3%ADsticas.html"
+      title="Convocatorias y Residencias Artísticas"
+      loading="eager"></iframe>
+  </div>
+
+  <!-- Módulo 2: CV / Carta -->
+  <div class="frame-view" id="frame-cv">
+    <iframe
+      src="CV_Carta_ATS.html"
+      title="CV y Carta de Presentación"
+      loading="lazy"></iframe>
+  </div>
+
+  <!-- Módulo 3: Seguimiento de Postulaciones -->
+  <div class="frame-view" id="frame-postulaciones">
+    <iframe
+      src="Seguimiento_Postulaciones.html"
+      title="Seguimiento de Postulaciones"
+      loading="lazy"></iframe>
+  </div>
+
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const buttons = document.querySelectorAll('.main-nav button');
+    const views = document.querySelectorAll('.frame-view');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Activar botón
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Mostrar solo el iframe correspondiente
+        views.forEach(v => v.classList.remove('active'));
+        const target = document.getElementById(btn.dataset.frame);
+        if (target) target.classList.add('active');
+      });
+    });
+
+    // Aviso si un iframe no puede cargar el archivo
+    const iframes = document.querySelectorAll('.frame-view iframe');
+    iframes.forEach(iframe => {
+      iframe.addEventListener('error', () => {
+        const view = iframe.closest('.frame-view');
+        if (!view) return;
+        const msg = document.createElement('div');
+        msg.className = 'fallback-msg';
+        msg.innerHTML = `
+          <strong>⚠️ No se pudo cargar el archivo</strong>
+          Asegúrate de que el archivo <code>${iframe.getAttribute('src')}</code> está en la misma carpeta que este contenedor.
+        `;
+        view.appendChild(msg);
+      });
+    });
+  });
+</script>
+</body>
+</html>
